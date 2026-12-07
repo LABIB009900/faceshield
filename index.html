@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LMS Face Lock — V15 Final Simple</title>
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',Arial,sans-serif;background:#000;color:#fff;min-height:100vh}
+  .wrap{max-width:480px;margin:0 auto;padding:20px;text-align:center}
+  h1{font-size:26px;font-weight:800;margin:10px 0 4px}
+  .sub{color:#a1a1aa;font-size:14px}
+  .live{margin:16px auto 8px;display:inline-block;background:#18181b;border:1px solid #27272a;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700}
+  .live span{color:#30d158}
+  .circle{position:relative;width:240px;height:240px;margin:14px auto}
+  .video-wrap{width:240px;height:240px;border-radius:50%;overflow:hidden;border:3px solid #27272a;background:#111}
+  video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  .scan{position:absolute;left:0;right:0;height:3px;background:#30d158;top:20%;animation:scan 2s ease-in-out infinite alternate}
+  @keyframes scan{from{top:15%}to{top:80%}}
+  #status{font-size:17px;font-weight:700;min-height:24px;margin:10px 0}
+  #status.ok{color:#30d158}#status.bad{color:#ff453a}
+  #msg{font-size:14px;color:#a1a1aa;min-height:20px}
+  .btns{display:flex;gap:10px;justify-content:center;margin:18px 0;flex-wrap:wrap}
+  button{padding:13px 20px;border-radius:999px;border:none;font-size:15px;font-weight:700;cursor:pointer}
+  #signupBtn{background:#0a84ff;color:#fff}
+  #loginBtn{background:#30d158;color:#000}
+  #clearBtn{background:#27272a;color:#fff}
+  button:disabled{opacity:.5}
+  .card{display:none;text-align:left;background:#fff;color:#0f172a;border-radius:14px;padding:18px;margin-top:16px}
+  .card h3{font-size:16px;margin-bottom:8px}
+  .card label{font-size:13px;font-weight:600;display:block;margin:10px 0 4px}
+  .card input{width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:10px;font-size:15px}
+  .card .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card button{width:100%;margin-top:12px;border-radius:10px}
+  #sendOtpBtn{background:#2563eb;color:#fff}
+  #verifyOtpBtn{background:#16a34a;color:#fff}
+  #loginGoBtn{background:#16a34a;color:#fff}
+  #otpDemo{display:none;background:#fef9c3;padding:10px;border-radius:10px;font-size:13px;margin-top:10px;text-align:center;color:#854d0e}
+  #profileStatus,#loginStatus{font-size:13px;font-weight:700;margin-top:10px;text-align:center}
+  #dash{display:none;margin-top:18px;background:#0a84ff;border-radius:16px;padding:20px;text-align:left}
+  #dash h2{font-size:20px}#dash p{font-size:14px;opacity:.9;margin-top:6px}
+  #logs{margin-top:16px;background:#18181b;border:1px solid #27272a;border-radius:12px;padding:12px;text-align:left;font-size:12px;color:#d4d4d8}
+  #logs b{color:#fff}
+  footer{color:#52525b;font-size:11px;padding:16px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>LMS Face Lock</h1>
+  <p class="sub">University LMS — Face Verification</p>
+  <div class="live"><span>● LIVE</span> &nbsp;Live Face Verification</div>
+  <div class="circle"><div class="video-wrap"><video id="video" width="480" height="360" autoplay muted playsinline></video><div class="scan"></div></div></div>
+  <div id="status">Loading...</div>
+  <div id="msg">Choose Sign Up or Login</div>
+  <div class="btns">
+    <button id="signupBtn" disabled>Sign Up</button>
+    <button id="loginBtn" disabled>Login</button>
+    <button id="clearBtn">Clear Data</button>
+  </div>
+  <label style="display:block;background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px;font-size:13px;text-align:left;cursor:pointer"><input type="checkbox" id="dualMode" style="width:auto"> <b>Dual Mode</b></label>
+  <div id="overrideBox" style="display:none;background:#fef9c3;border:1px solid #fde047;border-radius:12px;padding:12px;margin-top:10px">
+    <p style="color:#854d0e;font-size:13px">System ko lag raha hai ye face pehle se registered hai, lekin agar ye <b>naya banda</b> hai (jaise tumhara bhai) to neeche dabao:</p>
+    <button id="forceBtn" style="background:#16a34a;color:#fff;width:100%;margin-top:8px">✅ This is a New Person — Register Anyway</button>
+  </div>
+  <div id="dualStepBox" style="display:none;background:#dbeafe;border:1px solid #93c5fd;border-radius:12px;padding:12px;margin-top:10px">
+    <p style="color:#1e40af;font-size:14px;font-weight:700">✅ Step 1 complete — Plain face saved.</p>
+    <p style="color:#1e40af;font-size:13px">Now cover your face, then press the button below — Step 2 will capture covered face.</p>
+    <button id="dualNextBtn" style="background:#2563eb;color:#fff;width:100%;margin-top:8px">Step 2 — Covered, Capture Now</button>
+  </div>
+
+  <div class="card" id="signupCard">
+    <h3>Sign Up — New User</h3>
+    <label>Full Name</label><input id="inName" placeholder="Muhammad Labib Asghar">
+    <div class="row"><div><label>Email *</label><input id="inEmail" type="email" placeholder="you@gmail.com"></div><div><label>Phone *</label><input id="inPhone" placeholder="03xx-xxxxxxx"></div></div>
+    <label>Address</label><input id="inAddress" placeholder="House, Street, City">
+    <button id="sendOtpBtn">Send OTP to Email</button>
+    <div id="otpDemo"></div>
+    <div id="otpBox" style="display:none"><label>6-Digit Code</label><input id="inOtp" maxlength="6" style="letter-spacing:4px;font-size:20px;text-align:center;font-weight:700"><button id="verifyOtpBtn">Verify &amp; Complete Sign Up</button></div>
+    <div id="profileStatus"></div>
+  </div>
+
+  <div class="card" id="loginCard" style="display:none">
+    <h3>Login — Existing User</h3>
+    <p style="font-size:13px;color:#64748b">Face verified. Welcome back.</p>
+    <div id="loginStatus"></div>
+  </div>
+
+  <div id="dash"><h2>✅ Welcome, <span id="dashName">User</span></h2><p id="dashProfile"></p></div>
+  <div id="logs" style="display:none"><b>Record:</b> <span id="logLine">No record yet.</span><br><span id="serverLine">Server: checking...</span></div>
+</div>
+<footer>FaceShield</footer>
+<script type="module">
+import { FilesetResolver, FaceDetector, FaceLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+const EMAILJS_PUBLIC_KEY="n4klHgBHL2-jwo81Y", EMAILJS_SERVICE_ID="service_ugyxlyg", EMAILJS_TEMPLATE_ID="template_gc7h6fg";
+if(window.emailjs) emailjs.init(EMAILJS_PUBLIC_KEY);
+const FACEAPI_MODEL_URL='https://justadudewhohacks.github.io/face-api.js/models';
+const video=document.getElementById('video'), statusBox=document.getElementById('status'), msgBox=document.getElementById('msg');
+const signupBtn=document.getElementById('signupBtn'), loginBtn=document.getElementById('loginBtn'), clearBtn=document.getElementById('clearBtn');
+const signupCard=document.getElementById('signupCard'), loginCard=document.getElementById('loginCard');
+const dash=document.getElementById('dash');
+let faceDetector=null, faceLandmarker=null, faceApiReady=false;
+let mode='idle', challengeStep=0, challengeStartTime=0, lockedUntil=0, failedAttempts=0, identityBusy=false, identityDone=false;
+let pendingFaceDesc=null, pendingSamples=null, pendingProfile=null, currentUser=null, generatedOtp=null, otpTries=0;
+const EMBED_THRESHOLD=0.60, DUPLICATE_THRESHOLD=0.45, YAW_DEG=12;
+function setStatus(t,ok){statusBox.textContent=t; statusBox.className=ok===true?'ok':ok===false?'bad':''}
+function setMsg(t){msgBox.textContent=t}
+function getUsers(){try{return JSON.parse(localStorage.getItem('faceLockUsersV20')||'[]')}catch(e){return[]}}
+function getFaces(){try{return JSON.parse(localStorage.getItem('faceLockFacesV20')||'{}')}catch(e){return{}}}
+function getLogs(){try{return JSON.parse(localStorage.getItem('faceLockLogsV20')||'[]')}catch(e){return[]}}
+function embedDistance(a,b){let s=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];s+=d*d}return Math.sqrt(s)}
+function minDist(newSamples, stored){const list=Array.isArray(stored)&&Array.isArray(stored[0])?stored:[stored];let best=999;for(const ns of newSamples)for(const ss of list){const d=embedDistance(ns,ss);if(d<best)best=d}return best}
+async function hashPassword(pw){try{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return 'hash:'+pw}}
+async function getFaceDescriptor(){
+  if(!faceApiReady) return null;
+  try{
+    const c=document.createElement('canvas');c.width=video.videoWidth||640;c.height=video.videoHeight||480;
+    c.getContext('2d').drawImage(video,0,0,c.width,c.height);
+    const det=await faceapi.detectSingleFace(c,new faceapi.SsdMobilenetv1Options({minConfidence:0.5})).withFaceLandmarks().withFaceDescriptor();
+    if(det) return Array.from(det.descriptor);
+    const det2=await faceapi.detectSingleFace(c,new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+    return det2?Array.from(det2.descriptor):null;
+  }catch(e){return null}
+}
+async function getMulti(){
+  const samples=[];
+  for(let i=0;i<3;i++){const d=await getFaceDescriptor();if(d)samples.push(d);if(i<2)await new Promise(r=>setTimeout(r,400))}
+  if(!samples.length)return null;
+  const avg=samples[0].map((_,idx)=>samples.reduce((s,v)=>s+v[idx],0)/samples.length);
+  return {avg,samples};
+}
+async function checkServerDup(desc,samples){
+  try{const r=await fetch('http://127.0.0.1:5000/check-duplicate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({descriptor:desc,samples})});if(!r.ok)return null;return await r.json()}catch(e){return null}
+}
+async function saveFaceServer(email,desc,samples){try{await fetch('http://127.0.0.1:5000/save-face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,descriptor:desc,samples})})}catch(e){}}
+async function loadFacesServer(){try{const r=await fetch('http://127.0.0.1:5000/faces');if(!r.ok)return;const d=await r.json();if(d.faces&&Object.keys(d.faces).length){localStorage.setItem('faceLockFacesV20',JSON.stringify(d.faces))}}catch(e){}}
+async function checkServer(){try{const r=await fetch('http://127.0.0.1:5000/');if(r.ok){document.getElementById('serverLine').textContent='Server: ON — Excel + faces.json auto-save ho rahi hai.';return true}}catch(e){}document.getElementById('serverLine').textContent='Server: OFF — Terminal mein python auto_save_server.py chalao.';return false}
+setInterval(checkServer,5000);
+function logAttempt(result,reason){
+  const now=new Date();
+  const entry={datetime:now.toLocaleString('en-GB',{timeZone:'Asia/Karachi'}),result,reason};
+  const logs=getLogs();logs.unshift(entry);if(logs.length>200)logs.length=200;
+  localStorage.setItem('faceLockLogsV20',JSON.stringify(logs));
+  document.getElementById('logLine').textContent=entry.datetime+' — '+result+' — '+reason;
+  autoSave();
+}
+function buildWorkbook(){
+  const users=getUsers(), logs=getLogs();
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(users.length?users:[{Name:'',Email:'',Phone:'',Address:'',Registered_On:'',Verified:''}]),'Users');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(logs.length?logs.map(l=>({Date:l.datetime,Result:l.result,Reason:l.reason})):[{Date:'',Result:'',Reason:''}]),'Access Logs');
+  const dups=logs.filter(l=>(l.reason||'').toLowerCase().includes('duplicate')||(l.reason||'').toLowerCase().includes('already'));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(dups.length?dups.map(l=>({Date:l.datetime,Result:l.result,Reason:l.reason})):[{Date:'',Result:'No duplicate yet',Reason:''}]),'Already Registered');
+  return wb;
+}
+async function autoSave(){try{await fetch('http://127.0.0.1:5000/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({users:getUsers(),logs:getLogs()})})}catch(e){}}
+function saveNewUser(profile,faceDesc){
+  const users=getUsers();
+  const now=new Date().toLocaleString('en-GB',{timeZone:'Asia/Karachi'});
+  const row={Name:profile.name||'',Email:profile.email||'',Phone:profile.phone||'',Address:profile.address||'',Registered_On:now,Verified:'Yes'};
+  const secure=JSON.parse(localStorage.getItem('faceLockSecureV20')||'{}');
+  secure[(profile.username||'').toLowerCase()]={email:(profile.email||'').toLowerCase(),passwordHash:profile.passwordHash||''};
+  localStorage.setItem('faceLockSecureV20',JSON.stringify(secure));
+  users.unshift(row);localStorage.setItem('faceLockUsersV20',JSON.stringify(users));
+  const faces=getFaces();faces[profile.email.toLowerCase()]=faceDesc;localStorage.setItem('faceLockFacesV20',JSON.stringify(faces));
+  saveFaceServer(profile.email.toLowerCase(),faceDesc,pendingSamples||[faceDesc]);
+  return row;
+}
+document.getElementById('sendOtpBtn').addEventListener('click',async()=>{
+  const name=document.getElementById('inName').value.trim(), email=document.getElementById('inEmail').value.trim().toLowerCase(), phone=document.getElementById('inPhone').value.trim(), address=document.getElementById('inAddress').value.trim();
+  const ps=document.getElementById('profileStatus');
+  if(!name){ps.textContent='⛔ Naam likho.';ps.style.color='red';return}
+  if(!email||!email.includes('@')){ps.textContent='⛔ Sahi Email likho.';ps.style.color='red';return}
+  if(!phone||phone.replace(/\D/g,'').length<10){ps.textContent='⛔ Sahi Phone likho.';ps.style.color='red';return}
+  const users=getUsers();
+  if(users.some(u=>(u.Email||'').toLowerCase()===email)){ps.textContent='⛔ Ye Email pehle se registered hai.';ps.style.color='red';return}
+  if(users.some(u=>(u.Phone||'').replace(/\D/g,'')===phone.replace(/\D/g,''))){ps.textContent='⛔ Ye Phone pehle se hai.';ps.style.color='red';return}
+  generatedOtp=String(Math.floor(100000+Math.random()*900000));otpTries=0;
+  ps.textContent='Sending code...';ps.style.color='black';
+  pendingProfile={name,email,phone,address};
+  try{await emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{to_email:email,to_name:name,otp:generatedOtp,from_name:'LMS Face Lock'});ps.textContent='✅ Code email par bhej diya. Inbox / Spam check karo.';ps.style.color='green'}catch(e){ps.textContent='Demo code neeche hai.';ps.style.color='red';const d=document.getElementById('otpDemo');d.style.display='block';d.innerHTML='Demo Code: <b>'+generatedOtp+'</b>'}
+  document.getElementById('otpBox').style.display='block';
+});
+document.getElementById('verifyOtpBtn').addEventListener('click',async()=>{
+  const entered=document.getElementById('inOtp').value.trim(), ps=document.getElementById('profileStatus');
+  if(!generatedOtp){ps.textContent='⛔ Press Send OTP first.';return}
+  if(entered===generatedOtp){
+    if(!pendingFaceDesc||!pendingProfile){ps.textContent='⛔ Show your face first.';return}
+    saveNewUser(pendingProfile,pendingFaceDesc);
+    logAttempt('REGISTERED','New user '+pendingProfile.email+' — Face + OTP');
+    ps.textContent='✅ Sign Up complete! Ab Login dabao.';ps.style.color='green';
+    signupCard.style.display='none';setStatus('✅ Registered! Ab Login karo.',true);setMsg('Ab tum old user ho — Login dabao');mode='idle';
+  }else{otpTries++;ps.textContent='⛔ Galat code ('+otpTries+'/3)';ps.style.color='red';if(otpTries>=3){generatedOtp=null;document.getElementById('otpBox').style.display='none'}}
+});
+function getYaw(m){return m&&m.length?Math.atan2(m[8],m[10])*180/Math.PI:0}
+async function init(){
+  checkServer();await loadFacesServer();
+  const logs=getLogs();if(logs.length)document.getElementById('logLine').textContent=logs[0].datetime+' — '+logs[0].result+' — '+logs[0].reason;
+  setStatus('Loading...');setMsg('Camera load ho raha hai...');
+  const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  faceDetector=await FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite",delegate:"GPU"},runningMode:"VIDEO",minDetectionConfidence:0.25});
+  faceLandmarker=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",delegate:"GPU"},runningMode:"VIDEO",numFaces:2,minFaceDetectionConfidence:0.25,minFacePresenceConfidence:0.25,minTrackingConfidence:0.25,outputFacialTransformationMatrixes:true});
+  try{await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(FACEAPI_MODEL_URL),faceapi.nets.ssdMobilenetv1.loadFromUri(FACEAPI_MODEL_URL),faceapi.nets.faceLandmark68Net.loadFromUri(FACEAPI_MODEL_URL),faceapi.nets.faceRecognitionNet.loadFromUri(FACEAPI_MODEL_URL)]);faceApiReady=true}catch(e){}
+  signupBtn.disabled=false;loginBtn.disabled=false;
+  setStatus('Ready');setMsg('Choose Sign Up or Login');
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{width:480,height:360,frameRate:30}});video.srcObject=s;await new Promise(r=>video.onloadedmetadata=r);requestAnimationFrame(loop)}catch(e){setStatus('Please allow camera permission.',false)}
+}
+function loop(){
+  requestAnimationFrame(loop);
+  if(!video||video.readyState!==4||!faceDetector||!faceLandmarker)return;
+  if(mode==='idle'||mode==='waiting-password')return;
+  if(Date.now()<lockedUntil)return;
+  const ts=performance.now();let det,lm;
+  try{det=faceDetector.detectForVideo(video,ts);lm=faceLandmarker.detectForVideo(video,ts)}catch(e){return}
+  const count=Math.max(det.detections?det.detections.length:0,lm.faceLandmarks?lm.faceLandmarks.length:0);
+  if(count>1){failedAttempts++;logAttempt('DECLINED','2 faces — decline');lockedUntil=Date.now()+5000;setStatus('⛔ 2 faces! Come alone.',false);mode='idle';challengeStep=0;identityDone=false;return}
+  if(count===0){setStatus('Show your face...');return}
+  const landmarks=lm.faceLandmarks[0];if(!landmarks)return;
+  const yaw=lm.facialTransformationMatrixes&&lm.facialTransformationMatrixes[0]?getYaw(lm.facialTransformationMatrixes[0].data):0;
+  if(mode==='signup'){
+    if(identityDone||identityBusy)return;identityBusy=true;
+    const dualOn=document.getElementById('dualMode')&&document.getElementById('dualMode').checked;
+    setStatus(dualOn?'Step 1/2 — Show plain face...':'Checking face... Look straight');
+    getMulti().then(async multi=>{
+      identityBusy=false;
+      if(!multi){setStatus('Face not clear.',false);mode='idle';return}
+      // Dual Mode: After Step 1 WAIT — user covers face and presses button, not automatic
+      if(dualOn && !window.dualStep2Done){
+        window.dualStep1Samples=multi.samples; window.dualStep1Avg=multi.avg;
+        setStatus('✅ Step 1 complete — Plain face saved.',true);setMsg('Now cover your face, then press the blue button below');
+        document.getElementById('dualStepBox').style.display='block';mode='waiting-dual';identityDone=false;return;
+      }
+      if(dualOn && window.dualStep2Done){
+        multi.samples=[...window.dualStep1Samples, ...multi.samples];
+        multi.avg=multi.samples[0].map((_,idx)=>multi.samples.reduce((s,v)=>s+v[idx],0)/multi.samples.length);
+        window.dualStep2Done=false;
+        document.getElementById('dualStepBox').style.display='none';
+      }
+      identityDone=true;
+      const serverDup=await checkServerDup(multi.avg,multi.samples);
+      if(serverDup&&serverDup.duplicate){
+        pendingFaceDesc=multi.avg;pendingSamples=multi.samples;
+        logAttempt('DECLINED','Possible duplicate ('+serverDup.email+', dist '+serverDup.dist.toFixed(3)+') — override option diya');
+        setStatus('This face seems already registered (dist '+serverDup.dist.toFixed(3)+')',false);setMsg('If this is a new person, press the button below, otherwise press Login');
+        document.getElementById('overrideBox').style.display='block';mode='idle';return;
+      }
+      const faces=getFaces();let best={email:null,dist:999};
+      for(const email in faces){const d=minDist(multi.samples,faces[email]);if(d<best.dist)best={email,dist:d}}
+      if(best.dist<DUPLICATE_THRESHOLD){
+        pendingFaceDesc=multi.avg;pendingSamples=multi.samples;
+        logAttempt('DECLINED','Possible duplicate ('+best.email+', dist '+best.dist.toFixed(3)+') — override option diya');
+        setStatus('This face seems already registered (dist '+best.dist.toFixed(3)+')',false);setMsg('If this is a new person, press the button below, otherwise press Login');
+        document.getElementById('overrideBox').style.display='block';mode='idle';return;
+      }
+      pendingFaceDesc=multi.avg;pendingSamples=multi.samples;
+      setStatus('✅ New face — Fill Sign Up form.',true);setMsg('Now fill details');signupCard.style.display='block';signupCard.scrollIntoView({behavior:'smooth'});mode='idle';
+    });return;
+  }
+  if(mode==='login'){
+    if(challengeStep===0){
+      if(identityDone||identityBusy)return;identityBusy=true;setStatus('Matching face... Look straight');
+      getFaceDescriptor().then(desc=>{
+        identityBusy=false;
+        if(!desc){setStatus('Face not clear.',false);mode='idle';return}
+        const faces=getFaces();let best={email:null,dist:999};
+        for(const email in faces){const d=minDist([desc],faces[email]);if(d<best.dist)best={email,dist:d}}
+        if(!best.email||best.dist>EMBED_THRESHOLD){failedAttempts++;logAttempt('DECLINED','Face Not Matched');setStatus('⛔ Face Not Matched.',false);mode='idle';challengeStep=0;identityDone=false;return}
+        identityDone=true;const users=getUsers();currentUser=users.find(u=>(u.Email||'').toLowerCase()===best.email)||{Email:best.email,Name:best.email};
+        document.getElementById('dashName').textContent=currentUser.Name||currentUser.Email;
+        challengeStep=1;challengeStartTime=Date.now();setStatus('Face Matched — '+currentUser.Name,true);setMsg('👉 Turn LEFT');
+      });return;
+    }
+    if(Date.now()-challengeStartTime>30000){logAttempt('DECLINED','Liveness Timeout');setStatus('⛔ Timeout.',false);mode='idle';challengeStep=0;identityDone=false;return}
+    setMsg('Yaw: '+yaw.toFixed(1)+'° — then Turn RIGHT');
+    if(challengeStep===1&&yaw>YAW_DEG){challengeStep=2;setMsg('👉 Turn RIGHT');return}
+    if(challengeStep===2&&yaw<-YAW_DEG){
+      setStatus('✅ Face OK! Welcome.',true);setMsg('Login successful');
+      logAttempt('GRANTED','Login successful — '+currentUser.Email);document.getElementById('dashName').textContent=currentUser.Name||currentUser.Email;document.getElementById('dashProfile').textContent=currentUser.Email+' • '+currentUser.Phone;dash.style.display='block';setStatus('✅ Unlocked! Welcome.',true);mode='idle';challengeStep=0;identityDone=false;return;
+    }
+  }
+}
+document.getElementById('forceBtn').addEventListener('click',()=>{
+  document.getElementById('overrideBox').style.display='none';
+  logAttempt('REGISTERED','Override — naya banda confirm karke register kiya gaya');
+  setStatus('✅ Theek hai, naya banda hai — Sign Up form bharo.',true);setMsg('Now fill details');
+  signupCard.style.display='block';signupCard.scrollIntoView({behavior:'smooth'});mode='idle';
+});
+document.getElementById('dualNextBtn').addEventListener('click',()=>{
+  document.getElementById('dualStepBox').style.display='none';
+  window.dualStep2Done=true;
+  setStatus('Step 2/2 — Show face with cover...');setMsg('Look straight, wait 2 sec');
+  mode='signup';identityDone=false;identityBusy=false;
+});
+signupBtn.addEventListener('click',()=>{document.getElementById('overrideBox').style.display='none';dash.style.display='none';loginCard.style.display='none';signupCard.style.display='none';mode='signup';challengeStep=0;identityDone=false;identityBusy=false;pendingFaceDesc=null;setStatus('Sign Up — Show your face');setMsg('Look straight, wait 2 sec')});
+loginBtn.addEventListener('click',()=>{
+  if(Date.now()<lockedUntil){setStatus('⛔ Locked — wait karo.',false);return}
+  if(!getUsers().length){setStatus('⛔ Please Sign Up first! No user found.',false);return}
+  dash.style.display='none';signupCard.style.display='none';loginCard.style.display='none';mode='login';challengeStep=0;identityDone=false;identityBusy=false;setStatus('Login — Show your face');setMsg('Look straight')
+});
+clearBtn.addEventListener('click',async()=>{
+  if(!confirm('Delete all data? Users + Faces + Logs will be cleared. Fresh start.'))return;
+  localStorage.removeItem('faceLockUsersV20');localStorage.removeItem('faceLockFacesV20');localStorage.removeItem('faceLockSecureV20');localStorage.removeItem('faceLockLogsV20');
+  try{await fetch('http://127.0.0.1:5000/clear',{method:'POST'})}catch(e){}
+  mode='idle';challengeStep=0;identityDone=false;pendingFaceDesc=null;currentUser=null;dash.style.display='none';signupCard.style.display='none';loginCard.style.display='none';
+  document.getElementById('logLine').textContent='Data cleared — Fresh database. Sign Up again.';
+  setStatus('Data cleared — Fresh start');setMsg('Sign Up again');
+});
+init();
+</script>
+</body>
+</html>
