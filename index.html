@@ -1,314 +1,729 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LMS Face Lock — V15 Final Simple</title>
-<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light"><link rel="icon" href="data:,">
+<title>FaceShield — LMS Face Verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Inter',Arial,sans-serif;background:#000;color:#fff;min-height:100vh}
-  .wrap{max-width:480px;margin:0 auto;padding:20px;text-align:center}
-  h1{font-size:26px;font-weight:800;margin:10px 0 4px}
-  .sub{color:#a1a1aa;font-size:14px}
-  .live{margin:16px auto 8px;display:inline-block;background:#18181b;border:1px solid #27272a;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700}
-  .live span{color:#30d158}
-  .circle{position:relative;width:240px;height:240px;margin:14px auto}
-  .video-wrap{width:240px;height:240px;border-radius:50%;overflow:hidden;border:3px solid #27272a;background:#111}
-  video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-  .scan{position:absolute;left:0;right:0;height:3px;background:#30d158;top:20%;animation:scan 2s ease-in-out infinite alternate}
-  @keyframes scan{from{top:15%}to{top:80%}}
-  #status{font-size:17px;font-weight:700;min-height:24px;margin:10px 0}
-  #status.ok{color:#30d158}#status.bad{color:#ff453a}
-  #msg{font-size:14px;color:#a1a1aa;min-height:20px}
-  .btns{display:flex;gap:10px;justify-content:center;margin:18px 0;flex-wrap:wrap}
-  button{padding:13px 20px;border-radius:999px;border:none;font-size:15px;font-weight:700;cursor:pointer}
-  #signupBtn{background:#0a84ff;color:#fff}
-  #loginBtn{background:#30d158;color:#000}
-  #clearBtn{background:#27272a;color:#fff}
-  button:disabled{opacity:.5}
-  .card{display:none;text-align:left;background:#fff;color:#0f172a;border-radius:14px;padding:18px;margin-top:16px}
-  .card h3{font-size:16px;margin-bottom:8px}
-  .card label{font-size:13px;font-weight:600;display:block;margin:10px 0 4px}
-  .card input{width:100%;padding:11px;border:1px solid #e2e8f0;border-radius:10px;font-size:15px}
-  .card .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .card button{width:100%;margin-top:12px;border-radius:10px}
-  #sendOtpBtn{background:#2563eb;color:#fff}
-  #verifyOtpBtn{background:#16a34a;color:#fff}
-  #loginGoBtn{background:#16a34a;color:#fff}
-  #otpDemo{display:none;background:#fef9c3;padding:10px;border-radius:10px;font-size:13px;margin-top:10px;text-align:center;color:#854d0e}
-  #profileStatus,#loginStatus{font-size:13px;font-weight:700;margin-top:10px;text-align:center}
-  #dash{display:none;margin-top:18px;background:#0a84ff;border-radius:16px;padding:20px;text-align:left}
-  #dash h2{font-size:20px}#dash p{font-size:14px;opacity:.9;margin-top:6px}
-  #logs{margin-top:16px;background:#18181b;border:1px solid #27272a;border-radius:12px;padding:12px;text-align:left;font-size:12px;color:#d4d4d8}
-  #logs b{color:#fff}
-  footer{color:#52525b;font-size:11px;padding:16px;text-align:center}
-</style>
-</head>
+:root{--ink:#17202B;--paper:#F6F5F1;--surface:#fff;--border:#E3E0D8;--muted:#5B6572;--faint:#8A94A3;--green:#166B4D;--green2:#12573F;--ok:#1A7F4B;--okbg:#E6F4EA;--warn:#9A6B12;--warnbg:#FBF0D3;--err:#B3261E;--errbg:#FDECEA;--info:#EAF0F7;--cam:#10151C}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:44px}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0}
+.mono{font-family:"IBM Plex Mono",monospace}.tnum{font-variant-numeric:tabular-nums}
+.btn{background:var(--green);color:#fff;border:1px solid var(--green);border-radius:8px;padding:11px 18px;font-weight:600;width:100%}
+.btn:hover{background:var(--green2)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn2{background:#fff;color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:10px 16px;font-weight:600}
+.btn2:hover{border-color:var(--green);color:var(--green)}
+.link{background:none;border:0;color:var(--green);font-weight:600;padding:8px 4px;min-height:36px}
+label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--border);border-radius:8px;background:#fff;padding:10px 12px;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}.hint{font-size:12px;color:var(--muted);margin-top:4px}.ferr{font-size:13px;color:var(--err);margin-top:5px;display:none}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-err{background:var(--errbg);color:var(--err)}.p-info{background:var(--info);color:var(--ink)}.p-grey{background:#EEF0F2;color:var(--muted)}
+/* AUTH */
+.auth{display:grid;grid-template-columns:42% 58%;min-height:100dvh}
+.auth-left{background:var(--ink);color:#F6F5F1;padding:40px 44px;display:flex;flex-direction:column;background-image:repeating-linear-gradient(0deg,transparent,transparent 47px,rgba(246,245,241,.045) 47px,rgba(246,245,241,.045) 48px)}
+.logo{display:flex;gap:12px;align-items:center}.logo svg{flex:none}
+.logo b{font-family:Fraunces,serif;font-size:22px;font-weight:600;display:block;line-height:1.1}
+.logo span{font-size:10px;letter-spacing:.14em;color:#B9C2CE}
+.auth-left h1{font-size:clamp(38px,4.4vw,56px);line-height:1.08;margin:auto 0 18px;max-width:480px}
+.auth-left p{color:#C7CED8;max-width:460px;margin:0 0 14px}
+.auth-points{list-style:none;padding:0;margin:18px 0 auto;max-width:460px}
+.auth-points li{padding:10px 0;border-top:1px solid rgba(246,245,241,.14);color:#E7EAF0;font-size:14px;display:flex;gap:10px}
+.auth-points li::before{content:"✓";color:#2FBF71;font-weight:700}
+.proto{margin-top:36px;background:rgba(234,240,247,.1);border:1px solid rgba(246,245,241,.16);border-radius:12px;padding:14px 16px;font-size:13px;color:#C7CED8}
+.proto b{color:#fff}
+.auth-right{padding:36px 24px 48px;display:flex;justify-content:center}
+.formcol{width:100%;max-width:440px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#ECEAE3;border-radius:10px;padding:4px;margin-bottom:28px}
+.tabs button{border:0;background:transparent;border-radius:7px;font-weight:600;color:var(--muted);padding:10px}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(23,32,43,.08)}
+.steps{display:flex;align-items:center;gap:8px;margin:4px 0 24px}
+.step{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--faint)}
+.step i{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:#fff;display:grid;place-items:center;font-style:normal;font-size:13px}
+.step.on{color:var(--ink)}.step.on i{background:var(--green);border-color:var(--green);color:#fff}
+.step.done{color:var(--green)}.step.done i{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.stepline{flex:1;height:1px;background:var(--border)}
+.formcol h2{font-size:30px;margin-bottom:6px}.sub{color:var(--muted);margin:0 0 8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.genbox{border:1px solid var(--border);background:#fff;border-radius:12px;padding:16px;margin-top:18px}
+.genbox h3{font-family:Inter,sans-serif;font-size:14px;margin-bottom:4px}
+.cred{display:flex;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:10px}
+.cred code{flex:1;font-family:"IBM Plex Mono",monospace;font-size:13px;word-break:break-all}
+.cred button{min-height:36px;padding:6px 10px}
+.actions{display:flex;gap:12px;margin-top:26px;align-items:center}.actions .btn{flex:1}
+.trust{font-size:13px;color:var(--muted);border-top:1px solid var(--border);margin-top:24px;padding-top:16px}
+.alert{display:none;border-radius:10px;padding:12px 14px;font-size:14px;margin-top:16px}
+.alert.err{display:block;background:var(--errbg);color:var(--err)}
+.alert.info{display:block;background:var(--info);color:var(--ink)}
+.alert.ok{display:block;background:var(--okbg);color:var(--ok)}
+/* camera */
+.cam{background:var(--cam);border-radius:18px;aspect-ratio:4/4.4;max-height:420px;width:100%;position:relative;overflow:hidden;display:grid;place-items:center}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
+.oval{width:56%;height:68%;border:2px solid rgba(255,255,255,.7);border-radius:50%;position:relative;z-index:2;transition:border-color .2s}
+.oval::before,.oval::after{content:"";position:absolute;width:22px;height:22px;border-color:inherit;border-style:solid}
+.oval::before{top:-14px;left:-14px;border-width:2px 0 0 2px;border-top-left-radius:8px}
+.oval::after{bottom:-14px;right:-14px;border-width:0 2px 2px 0;border-bottom-right-radius:8px}
+.oval.ready{border-color:#2FBF71}.oval.warn{border-color:#E8A317}.oval.bad{border-color:#FF5A4E}
+.cammsg{position:absolute;left:16px;right:16px;bottom:14px;z-index:3;color:#fff;text-align:center}
+.cammsg b{display:block;font-size:17px}.cammsg span{font-size:13px;color:#C7CED8}
+.turn{font-family:Fraunces,serif;font-size:34px;color:#fff;z-index:3;text-align:center;display:none}
+.otp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.otp input{text-align:center;font-family:"IBM Plex Mono",monospace;font-size:20px;padding:10px 2px;min-height:54px}
+.otp.bad input{border-color:var(--err)}
+.block{border:1px solid var(--border);background:#fff;border-radius:12px;padding:18px;margin-top:18px}
+.block h3{font-size:20px;margin-bottom:4px}
+.dual{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border);font-size:14px}
+.loginOpts{display:grid;gap:12px;margin:18px 0}
+.opt{text-align:left;background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;gap:14px;align-items:flex-start;width:100%}
+.opt:hover,.opt.on{border-color:var(--green)}.opt.on{box-shadow:inset 0 0 0 1px var(--green)}
+.opt b{display:block;font-size:16px}.opt span{color:var(--muted);font-size:14px}
+.opt .ic{width:42px;height:42px;border-radius:10px;background:var(--okbg);color:var(--green);display:grid;place-items:center;font-size:20px;flex:none}
+.success{text-align:center;padding:32px 0}.tick{width:72px;height:72px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center;font-size:34px;margin:0 auto 18px}
+/* APP */
+.app{display:none;min-height:100dvh}
+.app.on{display:grid;grid-template-columns:248px 1fr}
+.side{background:var(--ink);color:#E7EAF0;padding:22px 0;display:flex;flex-direction:column;position:sticky;top:0;height:100dvh}
+.side .logo{padding:0 20px 20px;border-bottom:1px solid rgba(246,245,241,.12)}
+.side .logo span{color:#8A94A3}
+.nav{padding:14px 0;flex:1;overflow:auto}
+.nav button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;color:#C7CED8;padding:11px 20px;font-weight:500;min-height:44px}
+.nav button:hover{color:#fff}.nav button.on{background:rgba(246,245,241,.07);border-left-color:#2FBF71;color:#fff}
+.nav .ic{width:20px;text-align:center;flex:none}
+.sideuser{border-top:1px solid rgba(246,245,241,.12);padding:16px 20px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.sideuser .who{display:flex;gap:10px;align-items:center}.sideuser b{display:block;font-size:14px;line-height:1.25}.sideuser span{font-size:12px;color:#8A94A3}
+.logout{margin-top:12px;width:100%;background:transparent;border:1px solid rgba(246,245,241,.25);color:#E7EAF0;border-radius:8px;padding:9px;font-weight:600}
+.main{min-width:0}
+.topbar{display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--border);background:var(--paper);position:sticky;top:0;z-index:20}
+.topbar h1{font-size:24px;flex:1}.burger{display:none}
+.content{max-width:1200px;padding:24px}
+.page{display:none}.page.on{display:block}
+.lede{color:var(--muted);margin:0 0 20px;max-width:720px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px}
+.stat span{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.stat b{display:block;font-size:28px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.card h3{font-size:20px;margin-bottom:4px}.card .sub2{color:var(--muted);font-size:13px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:10px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid #EFEDE6;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}th.num{text-align:right}
+.bar{height:7px;background:#ECEAE3;border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--green)}
+.bar i.low{background:#D99A16}.bar i.risk{background:var(--err)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.toolbar input,.toolbar select{width:auto;flex:1;min-width:180px}.toolbar select{flex:0 1 220px}
+.listrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #EFEDE6}.listrow:last-child{border-bottom:0}
+.listrow .grow{flex:1;min-width:0}.listrow b{display:block}.listrow small{color:var(--muted)}
+.time{font-family:"IBM Plex Mono",monospace;font-size:12px;background:var(--info);border-radius:7px;padding:5px 8px;white-space:nowrap}
+.tt{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.day{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px}
+.day h4{margin:0 0 10px;font-size:14px}.day.today{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
+.cls{border-top:1px solid #EFEDE6;padding:10px 0}.cls b{display:block;font-size:14px}.cls small{color:var(--muted);display:block}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.toast{pointer-events:none;position:fixed;right:18px;bottom:18px;background:var(--ink);color:#fff;border-radius:10px;padding:13px 16px;display:none;z-index:60;max-width:min(92vw,380px);box-shadow:0 8px 24px rgba(23,32,43,.2)}
+.scrim{display:none}
+@media(max-width:1023px){.stats{grid-template-columns:repeat(2,1fr)}.tt{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:820px){
+ .auth{grid-template-columns:1fr}.auth-left{padding:20px}.auth-left h1{font-size:30px;margin:18px 0 8px}.auth-left p,.auth-points{display:none}.proto{margin-top:14px}
+ .auth-right{padding:24px 16px 40px}.row2{grid-template-columns:1fr}
+ .app.on{display:block}.side{position:fixed;left:0;top:0;width:260px;z-index:50;transform:translateX(-100%);transition:transform .25s}
+ .side.open{transform:none}.scrim.on{display:block;position:fixed;inset:0;background:rgba(23,32,43,.5);z-index:40}
+ .burger{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--border);background:#fff;border-radius:8px;font-size:19px}
+ .content{padding:16px}.topbar{padding:12px 16px}
+ table,thead,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--border);padding:10px 0}td{border:0;padding:4px 0;display:flex;justify-content:space-between;gap:16px;text-align:right}
+ td::before{content:attr(data-l);font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;text-align:left}
+ td.num{text-align:right}.tt{grid-template-columns:1fr}.ledger{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
 <body>
-<div class="wrap">
-  <h1>LMS Face Lock</h1>
-  <p class="sub">University LMS — Face Verification</p>
-  <div class="live"><span>● LIVE</span> &nbsp;Live Face Verification</div>
-  <div class="circle"><div class="video-wrap"><video id="video" width="480" height="360" autoplay muted playsinline></video><div class="scan"></div></div></div>
-  <div id="status">Loading...</div>
-  <div id="msg">Choose Sign Up or Login</div>
-  <div class="btns">
-    <button id="signupBtn" disabled>Sign Up</button>
-    <button id="loginBtn" disabled>Login</button>
-    <button id="clearBtn">Clear Data</button>
+
+<!-- ============ AUTH ============ -->
+<section id="authView" class="auth">
+ <aside class="auth-left">
+  <div class="logo">
+   <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8L20 3Z" stroke="#2FBF71" stroke-width="2"/><ellipse cx="20" cy="19" rx="6.5" ry="8.5" stroke="#F6F5F1" stroke-width="2"/></svg>
+   <div><b>FaceShield</b><span>LMS FACE VERIFICATION</span></div>
   </div>
-  <label style="display:block;background:#18181b;border:1px solid #27272a;border-radius:10px;padding:10px;font-size:13px;text-align:left;cursor:pointer"><input type="checkbox" id="dualMode" style="width:auto"> <b>Dual Mode</b></label>
-  <div id="overrideBox" style="display:none;background:#fef9c3;border:1px solid #fde047;border-radius:12px;padding:12px;margin-top:10px">
-    <p style="color:#854d0e;font-size:13px">System ko lag raha hai ye face pehle se registered hai, lekin agar ye <b>naya banda</b> hai (jaise tumhara bhai) to neeche dabao:</p>
-    <button id="forceBtn" style="background:#16a34a;color:#fff;width:100%;margin-top:8px">✅ This is a New Person — Register Anyway</button>
-  </div>
-  <div id="dualStepBox" style="display:none;background:#dbeafe;border:1px solid #93c5fd;border-radius:12px;padding:12px;margin-top:10px">
-    <p style="color:#1e40af;font-size:14px;font-weight:700">✅ Step 1 complete — Plain face saved.</p>
-    <p style="color:#1e40af;font-size:13px">Now cover your face, then press the button below — Step 2 will capture covered face.</p>
-    <button id="dualNextBtn" style="background:#2563eb;color:#fff;width:100%;margin-top:8px">Step 2 — Covered, Capture Now</button>
+  <h1>One Face.<br>One Account.</h1>
+  <p>A university LMS account should not open with a stolen password. FaceShield binds each account to one live face, so a teacher's account cannot be used to change grades.</p>
+  <ul class="auth-points">
+   <li>Login requires your live face — photos and recorded videos are declined</li>
+   <li>One face is bound to one account only</li>
+   <li>Turn LEFT / Turn RIGHT liveness check on every face login</li>
+  </ul>
+  <div class="proto"><b>Prototype note:</b> This version uses a laptop webcam, which has no IR depth sensor, so video spoofing is harder to stop completely. In a real university LMS, phone IR sensors (iPhone / Samsung) and a paid Face API would be used for stronger protection.</div>
+ </aside>
+
+ <div class="auth-right"><div class="formcol">
+  <div class="tabs" role="tablist">
+   <button id="tabSignup" class="on" onclick="showAuth('signup')">Create account</button>
+   <button id="tabLogin" onclick="showAuth('login')">Log in</button>
   </div>
 
-  <div class="card" id="signupCard">
-    <h3>Sign Up — New User</h3>
-    <label>Full Name</label><input id="inName" placeholder="Muhammad Labib Asghar">
-    <div class="row"><div><label>Email *</label><input id="inEmail" type="email" placeholder="you@gmail.com"></div><div><label>Phone *</label><input id="inPhone" placeholder="03xx-xxxxxxx"></div></div>
-    <label>Address</label><input id="inAddress" placeholder="House, Street, City">
-    <button id="sendOtpBtn">Send OTP to Email</button>
-    <div id="otpDemo"></div>
-    <div id="otpBox" style="display:none"><label>6-Digit Code</label><input id="inOtp" maxlength="6" style="letter-spacing:4px;font-size:20px;text-align:center;font-weight:700"><button id="verifyOtpBtn">Verify &amp; Complete Sign Up</button></div>
-    <div id="profileStatus"></div>
+  <!-- SIGN UP -->
+  <div id="signupView">
+   <div class="steps" id="stepsBar"></div>
+
+   <form id="step1" novalidate>
+    <h2>Create your account</h2><p class="sub">Step 1 of 3 — Account. Sign up first; no one gets access before this.</p>
+    <label for="suName">Full name *</label><input id="suName" autocomplete="name" placeholder="Muhammad Labib Asghar">
+    <label for="suEmail">Email address *</label><input id="suEmail" type="email" autocomplete="email" placeholder="you@university.edu.pk">
+    <div class="row2">
+     <div><label for="suRole">Role *</label><select id="suRole"><option>Student</option><option>Teacher</option></select></div>
+     <div><label for="suId">Student / Teacher ID *</label><input id="suId" placeholder="CSEC241102034"></div>
+    </div>
+    <div class="genbox">
+     <h3>Generate username &amp; password</h3>
+     <p class="hint" style="margin:0">One tap creates a username from your name and a strong password. Copy them and keep them safe — you can also log in with these.</p>
+     <div class="cred"><code id="genUser">username not generated yet</code><button type="button" class="btn2" onclick="copyText('genUser')">Copy</button></div>
+     <div class="cred"><code id="genPass">password not generated yet</code><button type="button" class="btn2" onclick="copyText('genPass')">Copy</button></div>
+     <button type="button" class="btn2" style="width:100%;margin-top:12px" onclick="generateCreds()">Generate Username &amp; Password</button>
+    </div>
+    <label for="suUser">Username *</label><input id="suUser" autocomplete="username" placeholder="muhammad.asghar313">
+    <label for="suPass">Password *</label><input id="suPass" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+    <div class="alert err" id="err1"></div>
+    <div class="actions"><button class="btn" type="submit">Continue</button></div>
+    <p class="trust">Your face is bound to this account only. One face cannot be registered to a second account.<br>
+    Already have an account? <button type="button" class="link" onclick="showAuth('login')">Log in with your face</button></p>
+   </form>
+
+   <form id="step2" style="display:none" novalidate>
+    <h2>Personal details</h2><p class="sub">Step 2 of 3 — Tell us who this account belongs to.</p>
+    <label for="pdName">Name *</label><input id="pdName">
+    <label for="pdEmail">Email *</label><input id="pdEmail" type="email">
+    <label for="pdPhone">Phone number *</label><input id="pdPhone" type="tel" placeholder="03XX-XXXXXXX"><p class="hint">Pakistani mobile format, e.g. 0300-1234567</p>
+    <label for="pdAddr">Address *</label><textarea id="pdAddr" placeholder="House, street, area, city"></textarea>
+    <p class="hint" style="margin-top:18px;font-weight:600;color:var(--ink)">University details</p>
+    <div class="row2">
+     <div><label for="pdProg">Program / Department</label><select id="pdProg"><option>Cyber Security</option><option>Computer Science</option><option>Software Engineering</option><option>Information Technology</option></select></div>
+     <div><label for="pdSem">Semester</label><select id="pdSem"><option>Semester 3</option><option>Semester 4</option><option selected>Semester 5</option><option>Semester 6</option><option>Semester 7</option><option>Semester 8</option></select></div>
+    </div>
+    <div class="alert err" id="err2"></div>
+    <div class="actions"><button type="button" class="btn2" onclick="goStep(1)">Back</button><button class="btn" type="submit">Continue to Face Binding</button></div>
+   </form>
+
+   <div id="step3" style="display:none">
+    <h2>Security</h2><p class="sub">Step 3 of 3 — Bind your face, then verify your email.</p>
+    <div class="block">
+     <h3>Bind Your Face</h3><p class="sub2">One face, one account. A duplicate face is refused.</p>
+     <div class="cam" id="bindCam">
+      <video id="bindVideo" autoplay playsinline muted></video>
+      <div class="oval" id="bindOval"></div>
+      <div class="cammsg"><b id="bindMsg">Camera access is needed</b><span id="bindSub">Allow camera access to continue. Your video is checked live and is not stored as a video.</span></div>
+     </div>
+     <div class="actions">
+      <button class="btn2" id="bindAllow" onclick="startCamera('bind')">Allow Camera</button>
+      <button class="btn" id="bindCapture" disabled onclick="captureFace()">Capture &amp; Bind My Face</button>
+     </div>
+     <button class="link" id="bindDemo" onclick="demoCamera('bind')">No camera? Use demo capture for this prototype</button>
+     <div class="dual"><span><b>Dual Mode — Registration 1</b><br><small style="color:var(--muted)">Register your face a second way so you can log in either way.</small></span><span class="pill p-grey" id="dual1">Not done</span></div>
+     <div class="dual"><span><b>Dual Mode — Registration 2</b></span><span style="display:flex;gap:8px;align-items:center"><span class="pill p-grey" id="dual2">Not done</span><button class="btn2" id="dualBtn" disabled onclick="captureDual()">Register Second Mode</button></span></div>
+    </div>
+    <div class="block">
+     <h3>Email OTP Verification</h3>
+     <p class="sub2">We sent a 6-digit code to <b id="otpEmail">your email</b>. The code goes to your own email only.</p>
+     <div class="alert info" id="otpProto"></div>
+     <label>6-digit code</label>
+     <div class="otp" id="otpBoxes">
+      <input inputmode="numeric" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6">
+     </div>
+     <div class="alert err" id="otpErr"></div>
+     <p class="hint">Didn't get it? <button type="button" class="link" id="resendBtn" disabled onclick="sendOtp(true)">Resend code</button> <span id="resendTimer"></span></p>
+    </div>
+    <div class="alert err" id="err3"></div>
+    <div class="actions"><button class="btn2" onclick="goStep(2)">Back</button><button class="btn" id="createBtn" disabled onclick="createAccount()">Verify &amp; Create Account</button></div>
+   </div>
+
+   <div id="signupDone" style="display:none" class="success">
+    <div class="tick">✓</div><h2>Your face is bound</h2>
+    <p class="sub" id="doneText">Account created.</p>
+    <div class="actions"><button class="btn" onclick="showAuth('login')">Continue to Login</button></div>
+   </div>
   </div>
 
-  <div class="card" id="loginCard" style="display:none">
-    <h3>Login — Existing User</h3>
-    <p style="font-size:13px;color:#64748b">Face verified. Welcome back.</p>
-    <div id="loginStatus"></div>
-  </div>
+  <!-- LOGIN -->
+  <div id="loginView" style="display:none">
+   <h2>Log in</h2><p class="sub">Choose how you want to log in, like the big websites do.</p>
+   <div class="loginOpts">
+    <button class="opt on" id="optFace" onclick="loginMode('face')"><span class="ic">◉</span><span><b>Login with Face <span class="pill p-ok">Recommended</span></b><span>Live face scan + Turn LEFT / Turn RIGHT check.</span></span></button>
+    <button class="opt" id="optPass" onclick="loginMode('pass')"><span class="ic">⌨</span><span><b>Login with Username &amp; Password</b><span>Use the username and password generated at sign up.</span></span></button>
+   </div>
 
-  <div id="dash"><h2>✅ Welcome, <span id="dashName">User</span></h2><p id="dashProfile"></p></div>
-  <div id="logs" style="display:none"><b>Record:</b> <span id="logLine">No record yet.</span><br><span id="serverLine">Server: checking...</span></div>
-</div>
-<footer>FaceShield</footer>
-<script type="module">
-import { FilesetResolver, FaceDetector, FaceLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
-const EMAILJS_PUBLIC_KEY="n4klHgBHL2-jwo81Y", EMAILJS_SERVICE_ID="service_ugyxlyg", EMAILJS_TEMPLATE_ID="template_gc7h6fg";
-if(window.emailjs) emailjs.init(EMAILJS_PUBLIC_KEY);
-const FACEAPI_MODEL_URL='https://justadudewhohacks.github.io/face-api.js/models';
-const video=document.getElementById('video'), statusBox=document.getElementById('status'), msgBox=document.getElementById('msg');
-const signupBtn=document.getElementById('signupBtn'), loginBtn=document.getElementById('loginBtn'), clearBtn=document.getElementById('clearBtn');
-const signupCard=document.getElementById('signupCard'), loginCard=document.getElementById('loginCard');
-const dash=document.getElementById('dash');
-let faceDetector=null, faceLandmarker=null, faceApiReady=false;
-let mode='idle', challengeStep=0, challengeStartTime=0, lockedUntil=0, failedAttempts=0, identityBusy=false, identityDone=false;
-let pendingFaceDesc=null, pendingSamples=null, pendingProfile=null, currentUser=null, generatedOtp=null, otpTries=0;
-const EMBED_THRESHOLD=0.60, DUPLICATE_THRESHOLD=0.45, YAW_DEG=12;
-function setStatus(t,ok){statusBox.textContent=t; statusBox.className=ok===true?'ok':ok===false?'bad':''}
-function setMsg(t){msgBox.textContent=t}
-function getUsers(){try{return JSON.parse(localStorage.getItem('faceLockUsersV20')||'[]')}catch(e){return[]}}
-function getFaces(){try{return JSON.parse(localStorage.getItem('faceLockFacesV20')||'{}')}catch(e){return{}}}
-function getLogs(){try{return JSON.parse(localStorage.getItem('faceLockLogsV20')||'[]')}catch(e){return[]}}
-function embedDistance(a,b){let s=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];s+=d*d}return Math.sqrt(s)}
-function minDist(newSamples, stored){const list=Array.isArray(stored)&&Array.isArray(stored[0])?stored:[stored];let best=999;for(const ns of newSamples)for(const ss of list){const d=embedDistance(ns,ss);if(d<best)best=d}return best}
-async function hashPassword(pw){try{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return 'hash:'+pw}}
-async function getFaceDescriptor(){
-  if(!faceApiReady) return null;
-  try{
-    const c=document.createElement('canvas');c.width=video.videoWidth||640;c.height=video.videoHeight||480;
-    c.getContext('2d').drawImage(video,0,0,c.width,c.height);
-    const det=await faceapi.detectSingleFace(c,new faceapi.SsdMobilenetv1Options({minConfidence:0.5})).withFaceLandmarks().withFaceDescriptor();
-    if(det) return Array.from(det.descriptor);
-    const det2=await faceapi.detectSingleFace(c,new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-    return det2?Array.from(det2.descriptor):null;
-  }catch(e){return null}
-}
-async function getMulti(){
-  const samples=[];
-  for(let i=0;i<3;i++){const d=await getFaceDescriptor();if(d)samples.push(d);if(i<2)await new Promise(r=>setTimeout(r,400))}
-  if(!samples.length)return null;
-  const avg=samples[0].map((_,idx)=>samples.reduce((s,v)=>s+v[idx],0)/samples.length);
-  return {avg,samples};
-}
-async function checkServerDup(desc,samples){
-  try{const r=await fetch('http://127.0.0.1:5000/check-duplicate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({descriptor:desc,samples})});if(!r.ok)return null;return await r.json()}catch(e){return null}
-}
-async function saveFaceServer(email,desc,samples){try{await fetch('http://127.0.0.1:5000/save-face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,descriptor:desc,samples})})}catch(e){}}
-async function loadFacesServer(){try{const r=await fetch('http://127.0.0.1:5000/faces');if(!r.ok)return;const d=await r.json();if(d.faces&&Object.keys(d.faces).length){localStorage.setItem('faceLockFacesV20',JSON.stringify(d.faces))}}catch(e){}}
-async function checkServer(){try{const r=await fetch('http://127.0.0.1:5000/');if(r.ok){document.getElementById('serverLine').textContent='Server: ON — Excel + faces.json auto-save ho rahi hai.';return true}}catch(e){}document.getElementById('serverLine').textContent='Server: OFF — Terminal mein python auto_save_server.py chalao.';return false}
-setInterval(checkServer,5000);
-function logAttempt(result,reason){
-  const now=new Date();
-  const entry={datetime:now.toLocaleString('en-GB',{timeZone:'Asia/Karachi'}),result,reason};
-  const logs=getLogs();logs.unshift(entry);if(logs.length>200)logs.length=200;
-  localStorage.setItem('faceLockLogsV20',JSON.stringify(logs));
-  document.getElementById('logLine').textContent=entry.datetime+' — '+result+' — '+reason;
-  autoSave();
-}
-function buildWorkbook(){
-  const users=getUsers(), logs=getLogs();
-  const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(users.length?users:[{Name:'',Email:'',Phone:'',Address:'',Registered_On:'',Verified:''}]),'Users');
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(logs.length?logs.map(l=>({Date:l.datetime,Result:l.result,Reason:l.reason})):[{Date:'',Result:'',Reason:''}]),'Access Logs');
-  const dups=logs.filter(l=>(l.reason||'').toLowerCase().includes('duplicate')||(l.reason||'').toLowerCase().includes('already'));
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(dups.length?dups.map(l=>({Date:l.datetime,Result:l.result,Reason:l.reason})):[{Date:'',Result:'No duplicate yet',Reason:''}]),'Already Registered');
-  return wb;
-}
-async function autoSave(){try{await fetch('http://127.0.0.1:5000/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({users:getUsers(),logs:getLogs()})})}catch(e){}}
-function saveNewUser(profile,faceDesc){
-  const users=getUsers();
-  const now=new Date().toLocaleString('en-GB',{timeZone:'Asia/Karachi'});
-  const row={Name:profile.name||'',Email:profile.email||'',Phone:profile.phone||'',Address:profile.address||'',Registered_On:now,Verified:'Yes'};
-  const secure=JSON.parse(localStorage.getItem('faceLockSecureV20')||'{}');
-  secure[(profile.username||'').toLowerCase()]={email:(profile.email||'').toLowerCase(),passwordHash:profile.passwordHash||''};
-  localStorage.setItem('faceLockSecureV20',JSON.stringify(secure));
-  users.unshift(row);localStorage.setItem('faceLockUsersV20',JSON.stringify(users));
-  const faces=getFaces();faces[profile.email.toLowerCase()]=faceDesc;localStorage.setItem('faceLockFacesV20',JSON.stringify(faces));
-  saveFaceServer(profile.email.toLowerCase(),faceDesc,pendingSamples||[faceDesc]);
-  return row;
-}
-document.getElementById('sendOtpBtn').addEventListener('click',async()=>{
-  const name=document.getElementById('inName').value.trim(), email=document.getElementById('inEmail').value.trim().toLowerCase(), phone=document.getElementById('inPhone').value.trim(), address=document.getElementById('inAddress').value.trim();
-  const ps=document.getElementById('profileStatus');
-  if(!name){ps.textContent='⛔ Naam likho.';ps.style.color='red';return}
-  if(!email||!email.includes('@')){ps.textContent='⛔ Sahi Email likho.';ps.style.color='red';return}
-  if(!phone||phone.replace(/\D/g,'').length<10){ps.textContent='⛔ Sahi Phone likho.';ps.style.color='red';return}
-  const users=getUsers();
-  if(users.some(u=>(u.Email||'').toLowerCase()===email)){ps.textContent='⛔ Ye Email pehle se registered hai.';ps.style.color='red';return}
-  if(users.some(u=>(u.Phone||'').replace(/\D/g,'')===phone.replace(/\D/g,''))){ps.textContent='⛔ Ye Phone pehle se hai.';ps.style.color='red';return}
-  generatedOtp=String(Math.floor(100000+Math.random()*900000));otpTries=0;
-  ps.textContent='Sending code...';ps.style.color='black';
-  pendingProfile={name,email,phone,address};
-  try{await emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{to_email:email,to_name:name,otp:generatedOtp,from_name:'LMS Face Lock'});ps.textContent='✅ Code email par bhej diya. Inbox / Spam check karo.';ps.style.color='green'}catch(e){ps.textContent='Demo code neeche hai.';ps.style.color='red';const d=document.getElementById('otpDemo');d.style.display='block';d.innerHTML='Demo Code: <b>'+generatedOtp+'</b>'}
-  document.getElementById('otpBox').style.display='block';
+   <div id="loginFace">
+    <label for="lfId">Email or username *</label><input id="lfId" placeholder="you@university.edu.pk">
+    <div class="block">
+     <div class="cam">
+      <video id="loginVideo" autoplay playsinline muted></video>
+      <div class="oval" id="loginOval"></div>
+      <div class="turn" id="turnText">Turn LEFT ←</div>
+      <div class="cammsg"><b id="loginMsg">Camera access is needed</b><span id="loginSub">Allow camera access to continue. Photos and recorded videos are declined.</span></div>
+     </div>
+     <div class="actions">
+      <button class="btn2" onclick="startCamera('login')">Allow Camera</button>
+      <button class="btn" id="scanBtn" disabled onclick="faceLogin()">Scan My Face</button>
+     </div>
+     <button class="link" onclick="demoCamera('login')">No camera? Use demo scan for this prototype</button>
+     <div id="turnActions" style="display:none">
+      <p class="hint" id="turnHint">Turn your head slowly, keep your face in the oval.</p>
+      <div class="actions"><button class="btn" id="turnDone" onclick="turnStep()">I turned — check</button></div>
+     </div>
+    </div>
+    <div class="alert err" id="loginErr"></div>
+    <p class="trust">Still stuck? Contact your university admin. There is no skip option — that would defeat FaceShield.</p>
+   </div>
+
+   <form id="loginPass" style="display:none" novalidate>
+    <label for="lpUser">Username *</label><input id="lpUser" autocomplete="username" placeholder="muhammad.asghar313">
+    <label for="lpPass">Password *</label><input id="lpPass" type="password" autocomplete="current-password">
+    <div class="alert err" id="lpErr"></div>
+    <div class="actions"><button class="btn" type="submit">Log In</button></div>
+    <p class="trust">Forgot your password? <button type="button" class="link" onclick="toast('A reset link is sent to your own email only.')">Reset by email</button><br>
+    New here? <button type="button" class="link" onclick="showAuth('signup')">Create an account first</button></p>
+   </form>
+  </div>
+ </div></div>
+</section>
+
+<!-- ============ APP ============ -->
+<section id="appView" class="app">
+ <div class="scrim" id="scrim" onclick="toggleSide(false)"></div>
+ <aside class="side" id="sidebar">
+  <div class="logo">
+   <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8L20 3Z" stroke="#2FBF71" stroke-width="2"/><ellipse cx="20" cy="19" rx="6.5" ry="8.5" stroke="#F6F5F1" stroke-width="2"/></svg>
+   <div><b>FaceShield</b><span>LMS</span></div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+  <div class="sideuser">
+   <div class="who"><div class="avatar" id="uAvatar">ML</div><div><b id="uName">—</b><span id="uRole">—</span></div></div>
+   <button class="logout" onclick="logout()">Log out</button>
+  </div>
+ </aside>
+ <div class="main">
+  <div class="topbar">
+   <button class="burger" aria-label="Open menu" onclick="toggleSide(true)">☰</button>
+   <h1 id="pageTitle">Dashboard</h1>
+   <span class="pill p-ok">Face verification: Active</span>
+  </div>
+  <div class="content" id="content"></div>
+ </div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ================= DATA (consistent sample data) ================= */
+var SUBJECTS=[
+ {code:"CS-301",name:"Operating Systems",teacher:"Dr. Sarah Malik",room:"Room 204",held:42,p:36,a:4,l:2,mid:34,grade:"A-"},
+ {code:"CS-302",name:"Vulnerability Assessment",teacher:"Prof. Imran Sheikh",room:"Lab 3",held:38,p:29,a:7,l:2,mid:31,grade:"B+"},
+ {code:"CS-303",name:"Theory of Automata",teacher:"Dr. Ayesha Rahman",room:"Room 112",held:40,p:31,a:6,l:3,mid:28,grade:"B"},
+ {code:"CS-304",name:"Cyber Security",teacher:"Mr. Bilal Ahmed",room:"Lab 1",held:36,p:33,a:2,l:1,mid:37,grade:"A"},
+ {code:"CS-305",name:"Programming",teacher:"Ms. Fatima Noor",room:"Lab 2",held:44,p:30,a:10,l:4,mid:30,grade:"B+"}
+];
+var NAMES=["Muhammad Labib Asghar","Ayesha Khan","Muhammad Ahmed Raza","Fatima Noor","Ali Hamza","Zainab Tariq","Bilal Hussain","Mahnoor Fatima","Usman Ghani","Hira Shahid","Ahmed Nawaz","Iqra Bibi","Hassan Raza","Maryam Aslam","Shahzaib Khan","Noor Fatima","Talha Mehmood","Areeba Khalid","Danish Ali","Sana Iqbal","Hamza Tariq","Laiba Noor","Fahad Mustafa","Anum Shahzadi","Waqas Ahmed","Rabia Bibi","Shayan Ali","Komal Fatima","Arslan Haider","Mehwish Rani","Imran Khan","Sidra Batool","Noman Ali","Aiman Fatima","Rizwan Ahmed","Hafsa Noor"];
+var STUDENTS=NAMES.map(function(n,i){
+ var pct=[80,92,88,95,76,90,71,84,79,93,68,87,82,91,74,89,77,94,66,85,81,90,73,88,69,86,78,92,75,83,70,89,72,91,67,84][i];
+ var fee=i%6===4?"Overdue":(i%3===2?"Pending":"Paid");
+ return {name:n,id:i===0?"CSEC241102034":"CSEC241102"+String(35+i).padStart(3,"0"),prog:"Cyber Security",sem:"Semester 5",att:pct,fee:fee,face:i%9===8?"Not Registered":"Registered",status:"Active"};
 });
-document.getElementById('verifyOtpBtn').addEventListener('click',async()=>{
-  const entered=document.getElementById('inOtp').value.trim(), ps=document.getElementById('profileStatus');
-  if(!generatedOtp){ps.textContent='⛔ Press Send OTP first.';return}
-  if(entered===generatedOtp){
-    if(!pendingFaceDesc||!pendingProfile){ps.textContent='⛔ Show your face first.';return}
-    saveNewUser(pendingProfile,pendingFaceDesc);
-    logAttempt('REGISTERED','New user '+pendingProfile.email+' — Face + OTP');
-    ps.textContent='✅ Sign Up complete! Ab Login dabao.';ps.style.color='green';
-    signupCard.style.display='none';setStatus('✅ Registered! Ab Login karo.',true);setMsg('Ab tum old user ho — Login dabao');mode='idle';
-  }else{otpTries++;ps.textContent='⛔ Galat code ('+otpTries+'/3)';ps.style.color='red';if(otpTries>=3){generatedOtp=null;document.getElementById('otpBox').style.display='none'}}
-});
-function getYaw(m){return m&&m.length?Math.atan2(m[8],m[10])*180/Math.PI:0}
-async function init(){
-  checkServer();await loadFacesServer();
-  const logs=getLogs();if(logs.length)document.getElementById('logLine').textContent=logs[0].datetime+' — '+logs[0].result+' — '+logs[0].reason;
-  setStatus('Loading...');setMsg('Camera load ho raha hai...');
-  const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-  faceDetector=await FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite",delegate:"GPU"},runningMode:"VIDEO",minDetectionConfidence:0.25});
-  faceLandmarker=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",delegate:"GPU"},runningMode:"VIDEO",numFaces:2,minFaceDetectionConfidence:0.25,minFacePresenceConfidence:0.25,minTrackingConfidence:0.25,outputFacialTransformationMatrixes:true});
-  try{await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(FACEAPI_MODEL_URL),faceapi.nets.ssdMobilenetv1.loadFromUri(FACEAPI_MODEL_URL),faceapi.nets.faceLandmark68Net.loadFromUri(FACEAPI_MODEL_URL),faceapi.nets.faceRecognitionNet.loadFromUri(FACEAPI_MODEL_URL)]);faceApiReady=true}catch(e){}
-  signupBtn.disabled=false;loginBtn.disabled=false;
-  setStatus('Ready');setMsg('Choose Sign Up or Login');
-  try{const s=await navigator.mediaDevices.getUserMedia({video:{width:480,height:360,frameRate:30}});video.srcObject=s;await new Promise(r=>video.onloadedmetadata=r);requestAnimationFrame(loop)}catch(e){setStatus('Please allow camera permission.',false)}
+var TEACHERS=SUBJECTS.map(function(s,i){return{name:s.teacher,id:"TCH-10"+(i+1),dept:"Computer Science",subject:s.name,face:"Registered",status:"Active"}});
+var SCHEDULE={
+ Monday:[["08:00 AM","Operating Systems","Dr. Sarah Malik","Room 204"],["10:00 AM","Theory of Automata","Dr. Ayesha Rahman","Room 112"],["12:00 PM","Programming","Ms. Fatima Noor","Lab 2"]],
+ Tuesday:[["08:00 AM","Cyber Security","Mr. Bilal Ahmed","Lab 1"],["10:00 AM","Vulnerability Assessment","Prof. Imran Sheikh","Lab 3"],["01:00 PM","Operating Systems","Dr. Sarah Malik","Room 204"]],
+ Wednesday:[["08:00 AM","Programming","Ms. Fatima Noor","Lab 2"],["10:00 AM","Cyber Security","Mr. Bilal Ahmed","Lab 1"],["12:00 PM","Theory of Automata","Dr. Ayesha Rahman","Room 112"]],
+ Thursday:[["08:00 AM","Vulnerability Assessment","Prof. Imran Sheikh","Lab 3"],["10:00 AM","Operating Systems","Dr. Sarah Malik","Room 204"],["01:00 PM","Programming","Ms. Fatima Noor","Lab 2"]],
+ Friday:[["08:00 AM","Theory of Automata","Dr. Ayesha Rahman","Room 112"],["10:00 AM","Cyber Security","Mr. Bilal Ahmed","Lab 1"],["11:30 AM","Vulnerability Assessment","Prof. Imran Sheikh","Lab 3"]]
+};
+var ASSIGNMENTS=[
+ {t:"Process scheduling simulation",s:"Operating Systems",due:"10 Dec 2026",st:"Pending"},
+ {t:"Nessus vulnerability scan report",s:"Vulnerability Assessment",due:"12 Dec 2026",st:"Submitted"},
+ {t:"DFA / NFA conversion exercises",s:"Theory of Automata",due:"09 Dec 2026",st:"Overdue"},
+ {t:"Aircrack-ng practical write-up",s:"Cyber Security",due:"15 Dec 2026",st:"Pending"},
+ {t:"File handling mini project",s:"Programming",due:"18 Dec 2026",st:"Pending"},
+ {t:"Deadlock prevention notes",s:"Operating Systems",due:"05 Dec 2026",st:"Submitted"},
+ {t:"SQL injection lab",s:"Cyber Security",due:"20 Dec 2026",st:"Pending"},
+ {t:"Context-free grammar problems",s:"Theory of Automata",due:"22 Dec 2026",st:"Pending"}
+];
+var LOGS=[
+ ["08 Dec 2026, 08:02 AM","Muhammad Labib Asghar","Student","Verified","Face matched, Turn LEFT passed"],
+ ["08 Dec 2026, 07:58 AM","Ayesha Khan","Student","Verified","Face matched, Turn RIGHT passed"],
+ ["08 Dec 2026, 02:14 AM","unknown@university.edu.pk","—","Declined — Photo","Printed photo shown, live face required"],
+ ["07 Dec 2026, 11:41 PM","bilal.hussain@university.edu.pk","Student","Declined — Video","Recorded video shown"],
+ ["07 Dec 2026, 04:20 PM","Dr. Sarah Malik","Teacher","Verified","Face matched, Turn LEFT passed"],
+ ["07 Dec 2026, 01:05 PM","hamza.tariq@university.edu.pk","Student","Declined — Multiple Faces","Two faces in frame"],
+ ["07 Dec 2026, 10:32 AM","sana.iqbal@university.edu.pk","Student","Declined — Half Face","Face not fully visible"],
+ ["06 Dec 2026, 09:15 AM","new.signup@university.edu.pk","Student","Declined — Duplicate","Face already registered (threshold 0.45)"],
+ ["06 Dec 2026, 08:44 AM","Fatima Noor","Student","Verified","Dual Mode registration 2 used"],
+ ["05 Dec 2026, 03:30 PM","danish.ali@university.edu.pk","Student","Declined — No Match","Face not bound to this account"]
+];
+var PAGES=[["dashboard","Dashboard","⌂"],["attendance","Attendance","✓"],["schedule","Schedule","◷"],["fees","Fees","Rs"],["students","Students","◎"],["teachers","Teachers","✎"],["assignments","Assignments","▤"],["results","Results","★"],["logs","Logs","≡"]];
+
+/* ================= STATE / STORAGE ================= */
+var store={get:function(k,d){try{var v=localStorage.getItem("faceshield_"+k);return v?JSON.parse(v):d}catch(e){return d}},
+ set:function(k,v){try{localStorage.setItem("faceshield_"+k,JSON.stringify(v))}catch(e){}},
+ del:function(k){try{localStorage.removeItem("faceshield_"+k)}catch(e){}}};
+var memUsers=store.get("users",[]), currentUser=null, signup={}, otpCode="", bound=false, dualBound=false, turnQueue=[], streams={};
+function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h<<5)-h+s.charCodeAt(i);h|=0}return "h"+h}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function initials(n){return n.split(" ").filter(Boolean).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase()}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},4000)}
+function showErr(id,m){var e=$(id);e.textContent=m;e.style.display=m?"block":"none"}
+function pct(s){return (s.p/s.held*100)}
+
+/* ================= AUTH UI ================= */
+function showAuth(which){
+ $("tabSignup").classList.toggle("on",which==="signup");$("tabLogin").classList.toggle("on",which==="login");
+ $("signupView").style.display=which==="signup"?"block":"none";
+ $("loginView").style.display=which==="login"?"block":"none";
+ window.scrollTo(0,0);
 }
-function loop(){
-  requestAnimationFrame(loop);
-  if(!video||video.readyState!==4||!faceDetector||!faceLandmarker)return;
-  if(mode==='idle'||mode==='waiting-password')return;
-  if(Date.now()<lockedUntil)return;
-  const ts=performance.now();let det,lm;
-  try{det=faceDetector.detectForVideo(video,ts);lm=faceLandmarker.detectForVideo(video,ts)}catch(e){return}
-  const count=Math.max(det.detections?det.detections.length:0,lm.faceLandmarks?lm.faceLandmarks.length:0);
-  if(count>1){failedAttempts++;logAttempt('DECLINED','2 faces — decline');lockedUntil=Date.now()+5000;setStatus('⛔ 2 faces! Come alone.',false);mode='idle';challengeStep=0;identityDone=false;return}
-  if(count===0){setStatus('Show your face...');return}
-  const landmarks=lm.faceLandmarks[0];if(!landmarks)return;
-  const yaw=lm.facialTransformationMatrixes&&lm.facialTransformationMatrixes[0]?getYaw(lm.facialTransformationMatrixes[0].data):0;
-  if(mode==='signup'){
-    if(identityDone||identityBusy)return;identityBusy=true;
-    const dualOn=document.getElementById('dualMode')&&document.getElementById('dualMode').checked;
-    setStatus(dualOn?'Step 1/2 — Show plain face...':'Checking face... Look straight');
-    getMulti().then(async multi=>{
-      identityBusy=false;
-      if(!multi){setStatus('Face not clear.',false);mode='idle';return}
-      // Dual Mode: After Step 1 WAIT — user covers face and presses button, not automatic
-      if(dualOn && !window.dualStep2Done){
-        window.dualStep1Samples=multi.samples; window.dualStep1Avg=multi.avg;
-        setStatus('✅ Step 1 complete — Plain face saved.',true);setMsg('Now cover your face, then press the blue button below');
-        document.getElementById('dualStepBox').style.display='block';mode='waiting-dual';identityDone=false;return;
-      }
-      if(dualOn && window.dualStep2Done){
-        multi.samples=[...window.dualStep1Samples, ...multi.samples];
-        multi.avg=multi.samples[0].map((_,idx)=>multi.samples.reduce((s,v)=>s+v[idx],0)/multi.samples.length);
-        window.dualStep2Done=false;
-        document.getElementById('dualStepBox').style.display='none';
-      }
-      identityDone=true;
-      const serverDup=await checkServerDup(multi.avg,multi.samples);
-      if(serverDup&&serverDup.duplicate){
-        pendingFaceDesc=multi.avg;pendingSamples=multi.samples;
-        logAttempt('DECLINED','Possible duplicate ('+serverDup.email+', dist '+serverDup.dist.toFixed(3)+') — override option diya');
-        setStatus('This face seems already registered (dist '+serverDup.dist.toFixed(3)+')',false);setMsg('If this is a new person, press the button below, otherwise press Login');
-        document.getElementById('overrideBox').style.display='block';mode='idle';return;
-      }
-      const faces=getFaces();let best={email:null,dist:999};
-      for(const email in faces){const d=minDist(multi.samples,faces[email]);if(d<best.dist)best={email,dist:d}}
-      if(best.dist<DUPLICATE_THRESHOLD){
-        pendingFaceDesc=multi.avg;pendingSamples=multi.samples;
-        logAttempt('DECLINED','Possible duplicate ('+best.email+', dist '+best.dist.toFixed(3)+') — override option diya');
-        setStatus('This face seems already registered (dist '+best.dist.toFixed(3)+')',false);setMsg('If this is a new person, press the button below, otherwise press Login');
-        document.getElementById('overrideBox').style.display='block';mode='idle';return;
-      }
-      pendingFaceDesc=multi.avg;pendingSamples=multi.samples;
-      setStatus('✅ New face — Fill Sign Up form.',true);setMsg('Now fill details');signupCard.style.display='block';signupCard.scrollIntoView({behavior:'smooth'});mode='idle';
-    });return;
-  }
-  if(mode==='login'){
-    if(challengeStep===0){
-      if(identityDone||identityBusy)return;identityBusy=true;setStatus('Matching face... Look straight');
-      getFaceDescriptor().then(desc=>{
-        identityBusy=false;
-        if(!desc){setStatus('Face not clear.',false);mode='idle';return}
-        const faces=getFaces();let best={email:null,dist:999};
-        for(const email in faces){const d=minDist([desc],faces[email]);if(d<best.dist)best={email,dist:d}}
-        if(!best.email||best.dist>EMBED_THRESHOLD){failedAttempts++;logAttempt('DECLINED','Face Not Matched');setStatus('⛔ Face Not Matched.',false);mode='idle';challengeStep=0;identityDone=false;return}
-        identityDone=true;const users=getUsers();currentUser=users.find(u=>(u.Email||'').toLowerCase()===best.email)||{Email:best.email,Name:best.email};
-        document.getElementById('dashName').textContent=currentUser.Name||currentUser.Email;
-        challengeStep=1;challengeStartTime=Date.now();setStatus('Face Matched — '+currentUser.Name,true);setMsg('👉 Turn LEFT');
-      });return;
-    }
-    if(Date.now()-challengeStartTime>30000){logAttempt('DECLINED','Liveness Timeout');setStatus('⛔ Timeout.',false);mode='idle';challengeStep=0;identityDone=false;return}
-    setMsg('Yaw: '+yaw.toFixed(1)+'° — then Turn RIGHT');
-    if(challengeStep===1&&yaw>YAW_DEG){challengeStep=2;setMsg('👉 Turn RIGHT');return}
-    if(challengeStep===2&&yaw<-YAW_DEG){
-      setStatus('✅ Face OK! Welcome.',true);setMsg('Login successful');
-      logAttempt('GRANTED','Login successful — '+currentUser.Email);document.getElementById('dashName').textContent=currentUser.Name||currentUser.Email;document.getElementById('dashProfile').textContent=currentUser.Email+' • '+currentUser.Phone;dash.style.display='block';setStatus('✅ Unlocked! Welcome.',true);mode='idle';challengeStep=0;identityDone=false;return;
-    }
-  }
+function goStep(n){
+ [1,2,3].forEach(function(i){$("step"+i).style.display=i===n?"block":"none"});
+ $("signupDone").style.display="none";
+ var labels=["Account","Personal Details","Security"];
+ $("stepsBar").innerHTML=labels.map(function(l,i){
+  var cls=i+1<n?"done":(i+1===n?"on":"");
+  return '<div class="step '+cls+'"><i>'+(i+1<n?"✓":i+1)+'</i>'+l+'</div>'+(i<2?'<div class="stepline"></div>':"");
+ }).join("");
+ window.scrollTo(0,0);
 }
-document.getElementById('forceBtn').addEventListener('click',()=>{
-  document.getElementById('overrideBox').style.display='none';
-  logAttempt('REGISTERED','Override — naya banda confirm karke register kiya gaya');
-  setStatus('✅ Theek hai, naya banda hai — Sign Up form bharo.',true);setMsg('Now fill details');
-  signupCard.style.display='block';signupCard.scrollIntoView({behavior:'smooth'});mode='idle';
+function generateCreds(){
+ var name=$("suName").value.trim();
+ if(!name){showErr("err1","Enter your full name first, then generate.");$("suName").focus();return}
+ showErr("err1","");
+ var parts=name.toLowerCase().replace(/[^a-z ]/g,"").split(" ").filter(Boolean);
+ var user=(parts[0]+"."+(parts[parts.length-1]||"student"))+(100+Math.floor(Math.random()*900));
+ var chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#";
+ var pass="";for(var i=0;i<12;i++)pass+=chars[Math.floor(Math.random()*chars.length)];
+ $("genUser").textContent=user;$("genPass").textContent=pass;
+ $("suUser").value=user;$("suPass").value=pass;
+ toast("Username and password generated. Copy them somewhere safe.");
+}
+function copyText(id){
+ var t=$(id).textContent;
+ if(t.indexOf("not generated")>-1){toast("Generate first, then copy.");return}
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("Copied: "+t)},function(){toast(t)});
+ else toast(t);
+}
+$("step1").addEventListener("submit",function(e){
+ e.preventDefault();
+ var name=$("suName").value.trim(),email=$("suEmail").value.trim(),id=$("suId").value.trim(),
+     user=$("suUser").value.trim(),pass=$("suPass").value;
+ if(!name||!email||!id||!user||!pass)return showErr("err1","Fill every field. Use Generate if you want a username and password made for you.");
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return showErr("err1","That email does not look right. Check it and try again.");
+ if(pass.length<8)return showErr("err1","Password must be at least 8 characters.");
+ if(memUsers.some(function(u){return u.email===email.toLowerCase()}))return showErr("err1","This email already has an account. Log in instead.");
+ if(memUsers.some(function(u){return u.username===user.toLowerCase()}))return showErr("err1","That username is taken. Generate another one.");
+ showErr("err1","");
+ signup={name:name,email:email,role:$("suRole").value,id:id,username:user.toLowerCase(),passHash:hash(pass)};
+ $("pdName").value=name;$("pdEmail").value=email;
+ goStep(2);
 });
-document.getElementById('dualNextBtn').addEventListener('click',()=>{
-  document.getElementById('dualStepBox').style.display='none';
-  window.dualStep2Done=true;
-  setStatus('Step 2/2 — Show face with cover...');setMsg('Look straight, wait 2 sec');
-  mode='signup';identityDone=false;identityBusy=false;
+$("step2").addEventListener("submit",function(e){
+ e.preventDefault();
+ var phone=$("pdPhone").value.trim(),addr=$("pdAddr").value.trim();
+ if(!$("pdName").value.trim()||!$("pdEmail").value.trim()||!phone||!addr)return showErr("err2","Name, email, phone and address are all required.");
+ if(phone.replace(/\D/g,"").length<10)return showErr("err2","Enter a valid phone number, e.g. 0300-1234567.");
+ showErr("err2","");
+ signup.name=$("pdName").value.trim();signup.email=$("pdEmail").value.trim().toLowerCase();
+ signup.phone=phone;signup.address=addr;signup.program=$("pdProg").value;signup.semester=$("pdSem").value;
+ $("otpEmail").textContent=signup.email;
+ goStep(3);sendOtp(false);
 });
-signupBtn.addEventListener('click',()=>{document.getElementById('overrideBox').style.display='none';dash.style.display='none';loginCard.style.display='none';signupCard.style.display='none';mode='signup';challengeStep=0;identityDone=false;identityBusy=false;pendingFaceDesc=null;setStatus('Sign Up — Show your face');setMsg('Look straight, wait 2 sec')});
-loginBtn.addEventListener('click',()=>{
-  if(Date.now()<lockedUntil){setStatus('⛔ Locked — wait karo.',false);return}
-  if(!getUsers().length){setStatus('⛔ Please Sign Up first! No user found.',false);return}
-  dash.style.display='none';signupCard.style.display='none';loginCard.style.display='none';mode='login';challengeStep=0;identityDone=false;identityBusy=false;setStatus('Login — Show your face');setMsg('Look straight')
+/* OTP */
+var otpInputs=[].slice.call(document.querySelectorAll("#otpBoxes input"));
+otpInputs.forEach(function(inp,i){
+ inp.addEventListener("input",function(){
+  inp.value=inp.value.replace(/\D/g,"").slice(0,1);
+  if(inp.value&&i<5)otpInputs[i+1].focus();
+  refreshCreate();
+ });
+ inp.addEventListener("keydown",function(e){if(e.key==="Backspace"&&!inp.value&&i>0)otpInputs[i-1].focus()});
+ inp.addEventListener("paste",function(e){
+  e.preventDefault();var t=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);
+  t.split("").forEach(function(d,j){otpInputs[j].value=d});refreshCreate();
+ });
 });
-clearBtn.addEventListener('click',async()=>{
-  if(!confirm('Delete all data? Users + Faces + Logs will be cleared. Fresh start.'))return;
-  localStorage.removeItem('faceLockUsersV20');localStorage.removeItem('faceLockFacesV20');localStorage.removeItem('faceLockSecureV20');localStorage.removeItem('faceLockLogsV20');
-  try{await fetch('http://127.0.0.1:5000/clear',{method:'POST'})}catch(e){}
-  mode='idle';challengeStep=0;identityDone=false;pendingFaceDesc=null;currentUser=null;dash.style.display='none';signupCard.style.display='none';loginCard.style.display='none';
-  document.getElementById('logLine').textContent='Data cleared — Fresh database. Sign Up again.';
-  setStatus('Data cleared — Fresh start');setMsg('Sign Up again');
+function refreshCreate(){
+ var code=otpInputs.map(function(i){return i.value}).join("");
+ $("createBtn").disabled=!(bound&&code.length===6);
+}
+var resendInt=null;
+function sendOtp(again){
+ otpCode=String(Math.floor(100000+Math.random()*900000));
+ $("otpProto").textContent="Prototype: no email server is connected in this static build, so your code is shown here — "+otpCode+" (in the real system EmailJS sends it to "+signup.email+").";
+ otpInputs.forEach(function(i){i.value=""});refreshCreate();
+ var left=45;$("resendBtn").disabled=true;
+ clearInterval(resendInt);
+ resendInt=setInterval(function(){
+  $("resendTimer").textContent="("+Math.floor(left/60)+":"+String(left%60).padStart(2,"0")+")";
+  if(left--<=0){clearInterval(resendInt);$("resendBtn").disabled=false;$("resendTimer").textContent=""}
+ },1000);
+ if(again)toast("New code sent to "+signup.email);
+}
+/* Camera */
+function camUI(kind,state,msg,sub){
+ $(kind+"Oval").className="oval"+(state?" "+state:"");
+ $(kind+"Msg").textContent=msg;$(kind+"Sub").textContent=sub;
+}
+function startCamera(kind){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){demoCamera(kind);return}
+ camUI(kind,"warn","Preparing face check…","Allow camera access in your browser.");
+ navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}).then(function(stream){
+  streams[kind]=stream;var v=$(kind+"Video");v.srcObject=stream;v.style.display="block";
+  camUI(kind,"ready","Face in position","Good light, no cap or sunglasses, look at the camera.");
+  if(kind==="bind")$("bindCapture").disabled=false;else $("scanBtn").disabled=false;
+ }).catch(function(){
+  camUI(kind,"bad","Camera is blocked","Allow camera in the browser address bar, or use demo capture below.");
+ });
+}
+function demoCamera(kind){
+ camUI(kind,"ready","Face in position (demo)","Demo capture for this prototype — a real deployment checks the live camera.");
+ if(kind==="bind")$("bindCapture").disabled=false;else $("scanBtn").disabled=false;
+}
+function captureFace(){
+ if(memUsers.some(function(u){return u.email===signup.email})){
+  camUI("bind","bad","This face is already registered","One face can only be bound to one account. If this is you, log in instead.");
+  return;
+ }
+ bound=true;camUI("bind","ready","Face bound to your account","Registration 1 done. You can add Dual Mode below.");
+ $("dual1").textContent="Done";$("dual1").className="pill p-ok";$("dualBtn").disabled=false;
+ refreshCreate();toast("Face bound. Now enter the email code.");
+}
+function captureDual(){
+ dualBound=true;$("dual2").textContent="Done";$("dual2").className="pill p-ok";$("dualBtn").disabled=true;
+ toast("Dual Mode registration 2 done. You can log in both ways.");
+}
+function createAccount(){
+ var code=otpInputs.map(function(i){return i.value}).join("");
+ if(!bound)return showErr("err3","Bind your face first, then verify.");
+ if(code!==otpCode){
+  $("otpBoxes").classList.add("bad");
+  showErr("otpErr","That code doesn't match. Check your email and try again.");return;
+ }
+ $("otpBoxes").classList.remove("bad");showErr("otpErr","");showErr("err3","");
+ signup.faceBound=true;signup.dualMode=dualBound;signup.createdAt=new Date().toISOString();
+ memUsers.push(signup);store.set("users",memUsers);
+ [1,2,3].forEach(function(i){$("step"+i).style.display="none"});
+ $("stepsBar").innerHTML="";
+ $("doneText").textContent="Account created for "+signup.email+". Username: "+signup.username+" — your face is now bound to this account.";
+ $("signupDone").style.display="block";
+}
+/* Login */
+function loginMode(m){
+ $("optFace").classList.toggle("on",m==="face");$("optPass").classList.toggle("on",m==="pass");
+ $("loginFace").style.display=m==="face"?"block":"none";
+ $("loginPass").style.display=m==="pass"?"block":"none";
+}
+function findUser(id){
+ id=(id||"").trim().toLowerCase();
+ return memUsers.filter(function(u){return u.email===id||u.username===id})[0];
+}
+function noAccount(){
+ return "No account found. Sign up first — access is only given after sign up, personal details and face binding.";
+}
+var pendingUser=null;
+function faceLogin(){
+ var u=findUser($("lfId").value);
+ if(!u)return showErr("loginErr",noAccount());
+ showErr("loginErr","");pendingUser=u;
+ camUI("login","warn","Checking your face…","Keep your face inside the oval.");
+ $("scanBtn").disabled=true;
+ setTimeout(function(){
+  camUI("login","ready","Face matched","One more check — follow the instruction.");
+  turnQueue=Math.random()<0.5?["LEFT","RIGHT"]:["RIGHT","LEFT"];
+  nextTurn();
+ },1100);
+}
+function nextTurn(){
+ if(!turnQueue.length){
+  $("turnText").style.display="none";$("turnActions").style.display="none";
+  camUI("login","ready","Face verified","Welcome back, "+pendingUser.name+".");
+  setTimeout(function(){enterApp(pendingUser)},900);return;
+ }
+ var dir=turnQueue[0];
+ $("turnText").textContent="Turn "+dir+(dir==="LEFT"?" ←":" →");
+ $("turnText").style.display="block";$("turnActions").style.display="block";
+ $("turnHint").textContent="Step "+(3-turnQueue.length)+" of 2 — turn your head slowly to the "+dir.toLowerCase()+", keep your face in the oval.";
+ camUI("login","warn","Turn "+dir,"Turn your head slowly, keep your face in the oval.");
+}
+function turnStep(){turnQueue.shift();toast("Movement detected ✓");nextTurn()}
+$("loginPass").addEventListener("submit",function(e){
+ e.preventDefault();
+ var u=findUser($("lpUser").value);
+ if(!u)return showErr("lpErr",noAccount());
+ if(u.passHash!==hash($("lpPass").value))return showErr("lpErr","That password doesn't match this username. Try again, or log in with your face.");
+ showErr("lpErr","");enterApp(u);
 });
-init();
+function logout(){
+ Object.keys(streams).forEach(function(k){streams[k].getTracks().forEach(function(t){t.stop()})});
+ store.del("session");currentUser=null;
+ $("appView").className="app";$("authView").style.display="grid";showAuth("login");
+ toast("Logged out. Your face stays bound to your account.");
+}
+function enterApp(u){
+ currentUser=u;store.set("session",u.email);
+ $("authView").style.display="none";$("appView").className="app on";
+ $("uAvatar").textContent=initials(u.name);$("uName").textContent=u.name;
+ $("uRole").textContent=u.role+" · "+(u.program||"Cyber Security");
+ $("nav").innerHTML=PAGES.map(function(p){
+  return '<button data-page="'+p[0]+'" onclick="openPage(\''+p[0]+'\')"><span class="ic">'+p[2]+'</span>'+p[1]+'</button>';
+ }).join("");
+ openPage("dashboard");
+}
+function toggleSide(open){$("sidebar").classList.toggle("open",open);$("scrim").classList.toggle("on",open)}
+function openPage(page){
+ toggleSide(false);
+ document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.page===page)});
+ var title=PAGES.filter(function(p){return p[0]===page})[0][1];
+ $("pageTitle").textContent=title;
+ $("content").innerHTML=RENDER[page]();
+ window.scrollTo(0,0);
+}
+/* ================= PAGE RENDERERS ================= */
+function pillFor(st){
+ var cls=st==="Paid"||st==="Submitted"||st==="Registered"||st==="Active"||st==="Safe"?"p-ok":
+  st==="Pending"||st==="Low"?"p-warn":st==="Overdue"||st==="At Risk"||st==="Not Registered"?"p-err":"p-info";
+ return '<span class="pill '+cls+'">'+st+'</span>';
+}
+function attStatus(p){return p>=80?"Safe":p>=75?"Low":"At Risk"}
+function todayName(){return ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()]}
+function classList(day){
+ return (SCHEDULE[day]||[]).map(function(c){
+  return '<div class="listrow"><span class="time">'+c[0]+'</span><div class="grow"><b>'+c[1]+'</b><small>'+c[2]+' · '+c[3]+'</small></div></div>';
+ }).join("")||'<p class="sub2">No classes today.</p>';
+}
+var RENDER={
+dashboard:function(){
+ var overall=(SUBJECTS.reduce(function(a,s){return a+s.p},0)/SUBJECTS.reduce(function(a,s){return a+s.held},0)*100).toFixed(1);
+ var day=todayName(),classes=SCHEDULE[day]||SCHEDULE.Monday;
+ var pend=ASSIGNMENTS.filter(function(a){return a.st==="Pending"||a.st==="Overdue"}).length;
+ return '<p class="lede">Assalam-o-Alaikum, <b>'+esc(currentUser.name)+'</b> — '+day+', '+new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})+' · '+esc(currentUser.role)+', '+(currentUser.semester||"Semester 5")+'</p>'
+ +'<div class="stats">'
+ +'<div class="stat"><span>Attendance</span><b>'+overall+'%</b><small>Across 5 subjects</small></div>'
+ +'<div class="stat"><span>Next class</span><b style="font-size:20px;padding-top:6px">'+classes[0][1]+'</b><small>'+classes[0][0]+' · '+classes[0][3]+'</small></div>'
+ +'<div class="stat"><span>Pending assignments</span><b>'+pend+'</b><small>1 overdue — check Assignments</small></div>'
+ +'<div class="stat"><span>Outstanding fees</span><b>PKR 50,000</b><small>Due 20 Dec 2026</small></div></div>'
+ +'<div class="grid2"><div class="card"><h3>Today\'s schedule</h3><p class="sub2">'+(SCHEDULE[day]?day:"Monday (next teaching day)")+' · Cyber Security, Semester 5</p>'+classList(SCHEDULE[day]?day:"Monday")+'</div>'
+ +'<div><div class="card"><h3>Security</h3><p class="sub2">Face verification: <b>Active</b><br>One face bound to this account'+(currentUser.dualMode?" · Dual Mode on (2 registrations)":"")+'<br>Last login: today</p>'+pillFor("Registered")+'</div>'
+ +'<div class="card"><h3>Recent results</h3><p class="sub2">Mid Term — Cyber Security 37/40 (A), Operating Systems 34/40 (A-). Full record on the Results page.</p><button class="btn2" onclick="openPage(\'results\')">View Results</button></div></div></div>';
+},
+attendance:function(){
+ var rows=SUBJECTS.map(function(s){
+  var p=pct(s),st=attStatus(p);
+  return '<tr><td data-l="Subject"><b>'+s.name+'</b><br><small style="color:var(--muted)">'+s.code+' · '+s.teacher+'</small></td>'
+  +'<td data-l="Held" class="num">'+s.held+'</td><td data-l="Present" class="num">'+s.p+'</td><td data-l="Absent" class="num">'+s.a+'</td><td data-l="Leave" class="num">'+s.l+'</td>'
+  +'<td data-l="Percentage"><div style="display:flex;gap:10px;align-items:center;justify-content:flex-end"><div class="bar"><i class="'+(st==="At Risk"?"risk":st==="Low"?"low":"")+'" style="width:'+p+'%"></i></div><b class="tnum" style="color:'+(st==="At Risk"?"var(--err)":st==="Low"?"var(--warn)":"var(--ink)")+'">'+p.toFixed(1)+'%</b></div></td>'
+  +'<td data-l="Status">'+pillFor(st)+'</td></tr>';
+ }).join("");
+ var register=STUDENTS.slice(0,12).map(function(s,i){
+  var st=i===4||i===10?"Absent":i===7?"Leave":"Present";
+  return '<tr><td data-l="Student"><b>'+s.name+'</b></td><td data-l="Roll No" class="mono" style="font-size:12px">'+s.id+'</td><td data-l="08 Dec 2026">'+pillFor(st==="Present"?"Paid":st==="Leave"?"Pending":"Overdue").replace(/Paid|Pending|Overdue/,st)+'</td></tr>';
+ }).join("");
+ return '<p class="lede">Subject-wise attendance for '+esc(currentUser.name)+' — who came, who did not, with dates. Below 75% is At Risk.</p>'
+ +'<div class="card"><h3>Subject-wise Attendance</h3><p class="sub2">Semester 5 · Cyber Security · updated 08 Dec 2026</p><table><thead><tr><th>Subject</th><th class="num">Classes held</th><th class="num">Present</th><th class="num">Absent</th><th class="num">Leave</th><th>Percentage</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+ +'<div class="card"><h3>Class register — 08 Dec 2026</h3><p class="sub2">Operating Systems, 08:00 AM · first 12 of 36 students</p><table><thead><tr><th>Student</th><th>Roll No</th><th>Status</th></tr></thead><tbody>'+register+'</tbody></table></div>';
+},
+schedule:function(){
+ var day=todayName();
+ var days=Object.keys(SCHEDULE).map(function(d){
+  return '<div class="day'+(d===day?" today":"")+'"><h4>'+d+(d===day?' <span class="pill p-ok">Today</span>':"")+'</h4>'
+  +SCHEDULE[d].map(function(c){return '<div class="cls"><span class="time">'+c[0]+'</span><b style="margin-top:6px">'+c[1]+'</b><small>'+c[2]+'</small><small>'+c[3]+'</small></div>'}).join("")+"</div>";
+ }).join("");
+ return '<p class="lede">Weekly timetable, Monday to Friday — which class, whose class, which room.</p><div class="tt">'+days+'</div>';
+},
+fees:function(){
+ var challans=[
+  ["Semester 5","Tuition fee — 1st instalment","PKR 65,000","15 Sep 2026","Paid"],
+  ["Semester 5","Lab & library charges","PKR 30,000","15 Sep 2026","Paid"],
+  ["Semester 5","Tuition fee — 2nd instalment","PKR 50,000","20 Dec 2026","Pending"],
+  ["Semester 4","Examination fee","PKR 12,500","10 May 2026","Paid"]];
+ var paid=STUDENTS.filter(function(s){return s.fee==="Paid"}).length,
+     pend=STUDENTS.filter(function(s){return s.fee==="Pending"}).length,
+     over=STUDENTS.filter(function(s){return s.fee==="Overdue"}).length;
+ return '<p class="lede">Fees for '+esc(currentUser.name)+' — who paid, how much is left. Viewing only; no payment gateway in this prototype.</p>'
+ +'<div class="ledger"><div class="stat"><span>Total (Semester 5)</span><b>PKR 145,000</b></div><div class="stat"><span>Paid</span><b style="color:var(--ok)">PKR 95,000</b></div><div class="stat"><span>Remaining</span><b style="color:var(--warn)">PKR 50,000</b><small>Due 20 Dec 2026</small></div></div>'
+ +'<div class="card"><h3>Challan history</h3><p class="sub2">Official fee record</p><table><thead><tr><th>Semester</th><th>Description</th><th class="num">Amount</th><th>Due date</th><th>Status</th><th></th></tr></thead><tbody>'
+ +challans.map(function(c){return '<tr><td data-l="Semester">'+c[0]+'</td><td data-l="Description">'+c[1]+'</td><td data-l="Amount" class="num"><b>'+c[2]+'</b></td><td data-l="Due date">'+c[3]+'</td><td data-l="Status">'+pillFor(c[4])+(c[4]==="Paid"?" ✓":"")+'</td><td data-l=""><button class="btn2" onclick="toast(\'Challan prepared for download.\')">Download Challan</button></td></tr>'}).join("")
+ +'</tbody></table></div>'
+ +'<div class="card"><h3>Class fee status — 36 students</h3><p class="sub2">Semester 5, Cyber Security</p><p>'+pillFor("Paid")+' <b>'+paid+'</b> students &nbsp; '+pillFor("Pending")+' <b>'+pend+'</b> students &nbsp; '+pillFor("Overdue")+' <b>'+over+'</b> students</p></div>';
+},
+students:function(){
+ return '<p class="lede">All 36 students of Cyber Security, Semester 5 — face status shows whose face is bound.</p>'
+ +'<div class="toolbar"><input id="stuSearch" placeholder="Search name or roll number…" oninput="filterStudents()"><select id="stuFee" onchange="filterStudents()"><option value="">All fee statuses</option><option>Paid</option><option>Pending</option><option>Overdue</option></select></div>'
+ +'<div class="card"><table><thead><tr><th>Student</th><th>Roll No</th><th>Program</th><th class="num">Attendance</th><th>Fees</th><th>Face Status</th></tr></thead><tbody id="stuBody">'+studentRows(STUDENTS)+'</tbody></table></div>';
+},
+teachers:function(){
+ return '<p class="lede">Teachers of Semester 5 — the high-value accounts FaceShield protects. Every teacher face is registered.</p>'
+ +'<div class="card"><table><thead><tr><th>Teacher</th><th>ID</th><th>Department</th><th>Subject</th><th>Face Status</th><th>Status</th></tr></thead><tbody>'
+ +TEACHERS.map(function(t){return '<tr><td data-l="Teacher"><span style="display:flex;gap:10px;align-items:center"><span class="avatar">'+initials(t.name.replace(/^(Dr\.|Prof\.|Mr\.|Ms\.) /,""))+'</span><b>'+t.name+'</b></span></td><td data-l="ID" class="mono" style="font-size:12px">'+t.id+'</td><td data-l="Department">'+t.dept+'</td><td data-l="Subject">'+t.subject+'</td><td data-l="Face">'+pillFor(t.face)+'</td><td data-l="Status">'+pillFor(t.status)+'</td></tr>'}).join("")
+ +'</tbody></table></div>';
+},
+assignments:function(){
+ return '<p class="lede">Assignments by subject, with due dates and submission status.</p><div class="card">'
+ +ASSIGNMENTS.map(function(a){return '<div class="listrow"><div class="grow"><b>'+a.t+'</b><small>'+a.s+' · Due '+a.due+'</small></div>'+pillFor(a.st)+(a.st!=="Submitted"?'<button class="btn2" onclick="toast(\'Submission area opened for: '+a.t+'\')">Submit</button>':"")+'</div>'}).join("")
+ +'</div>';
+},
+results:function(){
+ var total=SUBJECTS.reduce(function(a,s){return a+s.mid},0);
+ return '<p class="lede">Official Mid Term record for '+esc(currentUser.name)+' — Semester 5, Cyber Security.</p>'
+ +'<div class="stats"><div class="stat"><span>Mid Term total</span><b>'+total+' / 200</b><small>80.0%</small></div><div class="stat"><span>GPA (Mid)</span><b>3.40</b><small>Out of 4.00</small></div><div class="stat"><span>Best subject</span><b style="font-size:20px;padding-top:6px">Cyber Security</b><small>37 / 40 · A</small></div><div class="stat"><span>Class position</span><b>7th</b><small>Out of 36 students</small></div></div>'
+ +'<div class="card"><h3>Mid Term Results</h3><p class="sub2">Declared 02 Dec 2026 · each subject out of 40</p><table><thead><tr><th>Subject</th><th>Teacher</th><th class="num">Mid Term</th><th class="num">Percentage</th><th>Grade</th></tr></thead><tbody>'
+ +SUBJECTS.map(function(s){return '<tr><td data-l="Subject"><b>'+s.name+'</b><br><small style="color:var(--muted)">'+s.code+'</small></td><td data-l="Teacher">'+s.teacher+'</td><td data-l="Mid" class="num"><b>'+s.mid+' / 40</b></td><td data-l="%" class="num">'+(s.mid/40*100).toFixed(1)+'%</td><td data-l="Grade"><b>'+s.grade+'</b></td></tr>'}).join("")
+ +'</tbody></table></div>';
+},
+logs:function(){
+ return '<p class="lede">Access logs — every login attempt, verified or declined with the reason. Duplicate check threshold 0.45 (admin technical detail).</p>'
+ +'<div class="toolbar"><select id="logFilter" onchange="filterLogs()"><option value="">All results</option><option>Verified</option><option>Declined</option></select>'
+ +'<button class="btn2" onclick="downloadLogs()">Download Excel</button></div>'
+ +'<div class="card"><table><thead><tr><th>Time</th><th>User / Email</th><th>Role</th><th>Result</th><th>Details</th></tr></thead><tbody id="logBody">'+logRows(LOGS)+'</tbody></table></div>'
+ +'<div class="card"><h3>Prototype note</h3><p class="sub2" style="margin:0">This version uses a laptop webcam, which has no IR depth sensor, so video spoofing is harder to stop completely. In a real university LMS, phone IR sensors (iPhone / Samsung) and a paid Face API would be used. Logs in this static build are sample records kept in the browser.</p></div>';
+}
+};
+function studentRows(list){
+ if(!list.length)return '<tr><td colspan="6">No students match that search.</td></tr>';
+ return list.map(function(s){
+  return '<tr><td data-l="Student"><span style="display:flex;gap:10px;align-items:center"><span class="avatar">'+initials(s.name)+'</span><b>'+s.name+'</b></span></td>'
+  +'<td data-l="Roll No" class="mono" style="font-size:12px">'+s.id+'</td><td data-l="Program">'+s.prog+'<br><small style="color:var(--muted)">'+s.sem+'</small></td>'
+  +'<td data-l="Attendance" class="num"><b style="color:'+(s.att<75?"var(--err)":"var(--ink)")+'">'+s.att+'%</b></td>'
+  +'<td data-l="Fees">'+pillFor(s.fee)+'</td><td data-l="Face">'+pillFor(s.face)+'</td></tr>';
+ }).join("");
+}
+function filterStudents(){
+ var q=$("stuSearch").value.toLowerCase(),f=$("stuFee").value;
+ $("stuBody").innerHTML=studentRows(STUDENTS.filter(function(s){
+  return (!q||s.name.toLowerCase().indexOf(q)>-1||s.id.toLowerCase().indexOf(q)>-1)&&(!f||s.fee===f);
+ }));
+}
+function logRows(list){
+ return list.map(function(l){
+  var ok=l[3]==="Verified";
+  return '<tr><td data-l="Time" style="white-space:nowrap">'+l[0]+'</td><td data-l="User"><b>'+l[1]+'</b></td><td data-l="Role">'+l[2]+'</td>'
+  +'<td data-l="Result"><span class="pill '+(ok?"p-ok":"p-err")+'">'+l[3]+'</span></td><td data-l="Details">'+l[4]+'</td></tr>';
+ }).join("");
+}
+function filterLogs(){
+ var f=$("logFilter").value;
+ $("logBody").innerHTML=logRows(LOGS.filter(function(l){return !f||l[3].indexOf(f)===0}));
+}
+function downloadLogs(){
+ var csv="Time,User,Role,Result,Details\n"+LOGS.map(function(l){
+  return l.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",");
+ }).join("\n");
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="faceshield-access-logs.csv";a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+ toast("Excel file downloaded (CSV).");
+}
+/* init */
+goStep(1);
+var sessionEmail=store.get("session",null);
+if(sessionEmail){var su=findUser(sessionEmail);if(su)enterApp(su)}
 </script>
-</body>
-</html>
+</body></html>
